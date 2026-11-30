@@ -6,6 +6,18 @@ import { useEffect, useState } from "react";
 import { btn } from "@/components/ui";
 import { mainNav } from "@/content/site";
 
+// Desktop links: a gold thread draws in under the word and a small bead
+// drops in above it on hover, like the woven band under the header.
+const navLink = [
+  "relative rounded-full px-3 py-2 font-bold text-brown transition-[color,translate] duration-300",
+  "hover:-translate-y-0.5 hover:text-brown-deep focus-visible:text-brown-deep",
+  "aria-[current=page]:bg-sand-deep aria-[current=page]:text-brown-deep",
+  "after:absolute after:inset-x-3 after:bottom-1 after:h-0.5 after:scale-x-0 after:rounded-full after:bg-gold after:transition-transform after:duration-300",
+  "hover:after:scale-x-100 focus-visible:after:scale-x-100 aria-[current=page]:after:scale-x-100",
+  "before:absolute before:top-0 before:left-1/2 before:size-1.5 before:-translate-x-1/2 before:scale-0 before:rotate-45 before:bg-gold before:opacity-0 before:transition-[scale,opacity] before:duration-300",
+  "hover:before:scale-100 hover:before:opacity-100",
+].join(" ");
+
 export function MainNav() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -36,14 +48,14 @@ export function MainNav() {
             key={item.href}
             href={item.href}
             aria-current={isActive(item.href) ? "page" : undefined}
-            className="rounded-full px-3 py-2 font-bold text-brown transition-colors hover:bg-sand-deep aria-[current=page]:bg-sand-deep aria-[current=page]:text-brown-deep"
+            className={navLink}
           >
             {item.label}
           </Link>
         ))}
         <Link
           href="/book/room"
-          className={`${btn.gold} ml-2 min-h-11 px-5 py-2`}
+          className={`${btn.gold} ml-2 min-h-11 px-5 py-2 transition-all hover:-translate-y-0.5 hover:shadow-lg hover:shadow-gold/30`}
         >
           Book a room
         </Link>
@@ -89,12 +101,16 @@ export function MainNav() {
           className="absolute inset-x-0 top-full border-t border-line bg-white shadow-xl lg:hidden"
         >
           <ul className="mx-auto max-w-6xl px-5 py-3">
-            {mainNav.map((item) => (
-              <li key={item.href}>
+            {mainNav.map((item, i) => (
+              <li
+                key={item.href}
+                className="animate-rise"
+                style={{ animationDelay: `${i * 50}ms` }}
+              >
                 <Link
                   href={item.href}
                   aria-current={isActive(item.href) ? "page" : undefined}
-                  className="block border-b border-line py-4 font-display text-2xl text-brown aria-[current=page]:text-gold-deep"
+                  className="block border-b border-line py-4 font-display text-2xl text-brown transition-[color,padding] duration-300 hover:pl-2 hover:text-gold-deep aria-[current=page]:text-gold-deep"
                 >
                   {item.label}
                 </Link>

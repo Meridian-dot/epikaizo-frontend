@@ -1,16 +1,20 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { CallUsNotice } from "@/components/CallUsNotice";
 import { DishMarquee } from "@/components/DishMarquee";
-import { PageHero } from "@/components/PageHero";
+import { RestaurantOpener } from "@/components/openers/RestaurantOpener";
 import { PageSections } from "@/components/PageSections";
 import { BeadRow } from "@/components/Patterns";
 import { Photo } from "@/components/Photo";
 import { Reveal } from "@/components/Reveal";
-import { btn, eyebrow } from "@/components/ui";
+import { eyebrow } from "@/components/ui";
 import { getMenu, getPageContent, getSettings } from "@/lib/api";
 import { splitPageContent } from "@/lib/content";
-import { formatMoney, formatMoneyShort, formatTime } from "@/lib/format";
+import {
+  formatMoney,
+  formatMoneyShort,
+  formatTime,
+  slugify,
+} from "@/lib/format";
 import type { MenuItem } from "@/lib/types";
 
 export const metadata: Metadata = {
@@ -27,13 +31,6 @@ const tagLabel: Record<string, string> = {
   "contains-nuts": "Contains nuts",
   spicy: "Spicy",
 };
-
-function slugify(name: string) {
-  return name
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/(^-|-$)/g, "");
-}
 
 function MenuRow({ item }: { item: MenuItem }) {
   return (
@@ -103,24 +100,15 @@ export default async function RestaurantPage() {
 
   return (
     <>
-      <PageHero
-        eyebrow="Epikaizo Restaurant"
+      <RestaurantOpener
         title={content.title}
-        body={intro}
+        intro={intro}
+        hours={`Open every day · ${formatTime(r.openingTime)} to ${formatTime(r.closingTime)}`}
         note={{
           title: "Oshifima on the table",
           body: "In the north, a meal often means stiff porridge made from mahangu, with a stew or spinach beside it. On our menu you will find pap, ekaka and eedhingu alongside the steaks and pizza.",
         }}
-      >
-        <div className="flex flex-wrap gap-3">
-          <Link href="/book/table" className={btn.gold}>
-            Book a table
-          </Link>
-          <Link href="/order" className={btn.outlineLight}>
-            Order food
-          </Link>
-        </div>
-      </PageHero>
+      />
 
       <DishMarquee />
 
@@ -181,7 +169,7 @@ export default async function RestaurantPage() {
         aria-labelledby="menu-title"
         className="mx-auto max-w-6xl px-5 py-16"
       >
-        <h2 id="menu-title" className="text-4xl sm:text-5xl">
+        <h2 id="menu-title" className="scroll-mt-40 text-4xl sm:text-5xl">
           The full menu
         </h2>
         <BeadRow className="mt-4" />

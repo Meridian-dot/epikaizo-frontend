@@ -111,3 +111,11 @@ export function fromPrice(
   const prices = setups.filter((s) => s.isActive).map((s) => s.pricePerNight);
   return prices.length ? Math.min(...prices) : null;
 }
+
+/** "Beer & Cider" → "beer-cider", used as the menu section anchor. */
+export function slugify(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "");
+}

@@ -4,14 +4,16 @@ import { HomeHero } from "@/components/HomeHero";
 import { PageSections } from "@/components/PageSections";
 import { BasketMotif, BeadRow } from "@/components/Patterns";
 import { Photo } from "@/components/Photo";
+import { PizzaMenu } from "@/components/PizzaMenu";
 import { Reveal } from "@/components/Reveal";
 import { RoomCard } from "@/components/RoomCard";
 import { StoryCross } from "@/components/StoryCross";
 import { btn, eyebrow } from "@/components/ui";
+import { sitePhotos } from "@/content/photos";
 import { homeHighlights, storyChapters } from "@/content/site";
 import { getMenu, getPageContent, getRooms, getSettings } from "@/lib/api";
 import { pagePhoto, splitPageContent } from "@/lib/content";
-import { formatMoneyShort, formatTime } from "@/lib/format";
+import { formatMoneyShort, formatTime, slugify } from "@/lib/format";
 
 export default async function HomePage() {
   const [content, rooms, settings, menu] = await Promise.all([
@@ -23,6 +25,9 @@ export default async function HomePage() {
   const { intro, sections } = splitPageContent(content);
   const highlight = homeHighlights[0];
   const roomCount = rooms.reduce((sum, r) => sum + r.totalUnits, 0);
+  const slices = [...menu]
+    .sort((a, b) => a.sortOrder - b.sortOrder)
+    .map((c) => ({ name: c.name, href: `/restaurant#${slugify(c.name)}` }));
   const pizza = menu
     .flatMap((c) => c.items)
     .find((item) => item.name.toLowerCase().startsWith("epikaizo pizza"));
@@ -43,13 +48,13 @@ export default async function HomePage() {
         </Reveal>
         <Reveal delay={150} className="grid grid-cols-2 gap-4">
           <Photo
-            photo={pagePhoto(content, 0)}
+            photo={pagePhoto(content, 0) ?? sitePhotos.guesthouse}
             label="The guesthouse"
             className="aspect-[3/4] rounded-[2rem]"
           />
           <div className="flex flex-col gap-4 pt-10">
             <Photo
-              photo={pagePhoto(content, 1)}
+              photo={pagePhoto(content, 1) ?? sitePhotos.bunker}
               label="The bunker"
               className="aspect-square rounded-[2rem]"
             />
@@ -154,13 +159,9 @@ export default async function HomePage() {
             </p>
           </Reveal>
           <Reveal delay={150} className="relative">
-            <Photo
-              photo={pizza?.photo}
-              label="Our signature Epikaizo pizza"
-              className="aspect-square rounded-[3rem] border-8 border-gold/30"
-            />
+            <PizzaMenu slices={slices} />
             {pizza && (
-              <div className="absolute -top-4 -right-2 rounded-2xl bg-gold px-5 py-3 text-brown-deep shadow-lg sm:right-6">
+              <div className="absolute -top-4 -right-2 rotate-3 rounded-2xl bg-gold px-5 py-3 text-brown-deep shadow-lg sm:right-6">
                 <p className="text-xs font-bold tracking-[0.2em] uppercase">
                   {pizza.name}
                 </p>

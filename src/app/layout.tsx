@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Karla, Rozha_One } from "next/font/google";
 import { Suspense, type ReactNode } from "react";
+import { PageLoader } from "@/components/PageLoader";
+import { ScrollToTop } from "@/components/ScrollToTop";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { site } from "@/content/site";
@@ -35,6 +37,7 @@ async function SiteFrame({ children }: { children: ReactNode }) {
   const settings = await getSettings();
   return (
     <>
+      <ScrollToTop />
       <SiteHeader phone={settings.phone} />
       <main id="main" className="flex-1">
         {children}
@@ -66,7 +69,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Skip to content
         </a>
-        <Suspense fallback={<main id="main" className="flex-1" />}>
+        <Suspense
+          fallback={
+            <main id="main" className="flex flex-1 flex-col">
+              <PageLoader scene="welcome" message="Opening the doors…" />
+            </main>
+          }
+        >
           <SiteFrame>{children}</SiteFrame>
         </Suspense>
       </body>

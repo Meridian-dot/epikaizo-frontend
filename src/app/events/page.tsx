@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { EventEnquiryForm } from "@/components/forms/EventEnquiryForm";
 import { NoSsr } from "@/components/NoSsr";
-import { PageHero } from "@/components/PageHero";
+import { NorthNote } from "@/components/openers/Editorial";
+import { EventsOpener } from "@/components/openers/EventsOpener";
+import { sitePhotos } from "@/content/photos";
 import { PageSections } from "@/components/PageSections";
 import { BeadRow } from "@/components/Patterns";
 import { Photo } from "@/components/Photo";
@@ -25,17 +27,19 @@ export default async function EventsPage() {
 
   return (
     <>
-      <PageHero
-        eyebrow="Meetings & Events"
+      <EventsOpener
         title={content.title}
-        body={intro}
-        note={{
-          title: "A place to gather",
-          body: "For centuries the Ombalantu baobab next door has been a place of refuge, worship and communication. A few steps away, our hall keeps that spirit of people coming together.",
-        }}
+        intro={intro}
+        capacity={settings.hallCapacity}
+        photo={sitePhotos.conference}
+        phone={settings.phone}
+        whatsapp={settings.whatsapp}
       />
 
-      <section className="mx-auto grid max-w-6xl gap-10 px-5 py-16 md:grid-cols-2 md:items-center">
+      <section
+        id="hall"
+        className="mx-auto grid max-w-6xl scroll-mt-36 gap-10 px-5 py-16 md:grid-cols-2 md:items-center"
+      >
         <Reveal>
           <Photo
             photo={pagePhoto(content, 0)}
@@ -49,7 +53,10 @@ export default async function EventsPage() {
             Room for about {settings.hallCapacity} people
           </h2>
           <BeadRow className="mt-5" />
-          <ul className="mt-6 space-y-3 text-lg text-muted">
+          <ul
+            id="included"
+            className="mt-6 scroll-mt-40 space-y-3 text-lg text-muted"
+          >
             {[
               "Corporate meetings and planning sessions",
               "Training courses and workshops",
@@ -74,7 +81,20 @@ export default async function EventsPage() {
 
       <PageSections sections={sections} className="pt-0 sm:pt-0" />
 
-      <section aria-labelledby="enquiry-title" className="bg-sand">
+      <div className="mx-auto mb-16 max-w-3xl px-5">
+        <NorthNote
+          note={{
+            title: "A place to gather",
+            body: "For centuries the Ombalantu baobab next door has been a place of refuge, worship and communication. A few steps away, our hall keeps that spirit of people coming together.",
+          }}
+        />
+      </div>
+
+      <section
+        id="enquire"
+        aria-labelledby="enquiry-title"
+        className="scroll-mt-32 bg-sand"
+      >
         <div className="mx-auto max-w-3xl px-5 py-16">
           <h2 id="enquiry-title" className="text-4xl">
             Tell us about your event

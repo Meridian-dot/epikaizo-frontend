@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Baobab } from "@/components/Landscape";
 import { WovenBand } from "@/components/Patterns";
+import { newTab } from "@/components/ui";
 import { footerNav, site } from "@/content/site";
 import { formatTime } from "@/lib/format";
 import type { PublicSettings } from "@/lib/types";
@@ -28,6 +29,7 @@ export function SiteFooter({ settings }: { settings: PublicSettings }) {
           <p className="mt-1 text-white/70">Beside the Ombalantu Baobab Tree</p>
           <a
             href={settings.mapsUrl}
+            {...newTab}
             className="mt-3 inline-block font-bold text-gold-light underline underline-offset-4 hover:text-white"
           >
             Open in Google Maps
@@ -48,6 +50,7 @@ export function SiteFooter({ settings }: { settings: PublicSettings }) {
             <li>
               <a
                 href={`https://wa.me/${settings.whatsapp.replace(/\D/g, "")}`}
+                {...newTab}
                 className="hover:text-white"
               >
                 WhatsApp us
@@ -62,7 +65,11 @@ export function SiteFooter({ settings }: { settings: PublicSettings }) {
               </a>
             </li>
             <li>
-              <a href={settings.instagramUrl} className="hover:text-white">
+              <a
+                href={settings.instagramUrl}
+                {...newTab}
+                className="hover:text-white"
+              >
                 Instagram
               </a>
             </li>

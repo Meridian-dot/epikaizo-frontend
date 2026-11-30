@@ -21,3 +21,7 @@ export const field = {
 
 export const eyebrow =
   "text-sm font-bold tracking-[0.2em] text-gold-deep uppercase";
+
+// Spread on <a> tags that leave the site (maps, WhatsApp, Instagram), so the
+// guest's place on our site stays open in its own tab.
+export const newTab = { target: "_blank", rel: "noopener noreferrer" } as const;

@@ -10,7 +10,11 @@ export function SiteHeader({ phone }: { phone: string }) {
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
       <GreetingBar phone={phone} />
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3">
-        <Link href="/" className="shrink-0" aria-label={`${site.name}, home`}>
+        <Link
+          href="/"
+          className="shrink-0 transition-transform duration-300 hover:scale-[1.03]"
+          aria-label={`${site.name}, home`}
+        >
           <Image
             src="/logo.png"
             alt={site.name}
