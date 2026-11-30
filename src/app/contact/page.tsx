@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PageHero } from "@/components/PageHero";
+import { ContactOpener } from "@/components/openers/ContactOpener";
 import { PageSections } from "@/components/PageSections";
 import { Reveal } from "@/components/Reveal";
-import { btn } from "@/components/ui";
+import { btn, newTab } from "@/components/ui";
 import { getPageContent, getSettings } from "@/lib/api";
 import { splitPageContent } from "@/lib/content";
 import { formatMoneyShort, formatTime } from "@/lib/format";
@@ -71,7 +71,13 @@ export default async function ContactPage() {
 
   return (
     <>
-      <PageHero eyebrow="Contact" title={content.title} body={intro} />
+      <ContactOpener
+        title={content.title}
+        intro={intro}
+        address={s.address}
+        phone={s.phone}
+        whatsapp={s.whatsapp}
+      />
 
       <section className="mx-auto max-w-6xl px-5 py-16">
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -79,6 +85,7 @@ export default async function ContactPage() {
             <Reveal as="li" key={w.title} delay={i * 80}>
               <a
                 href={w.href}
+                {...(w.href.startsWith("http") ? newTab : {})}
                 className="group flex h-full flex-col rounded-3xl border-2 border-line p-6 transition-colors hover:border-gold hover:bg-sand"
               >
                 <span className="font-display text-2xl text-brown">
@@ -105,7 +112,7 @@ export default async function ContactPage() {
               Right beside the Ombalantu Baobab Tree. Ask anyone in town for the
               baobab, and you will find us next door. Free parking on site.
             </p>
-            <a href={s.mapsUrl} className={`${btn.brown} mt-6`}>
+            <a href={s.mapsUrl} {...newTab} className={`${btn.brown} mt-6`}>
               Open in Google Maps
             </a>
             <h2 className="mt-12 text-3xl">Opening hours</h2>

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { CallUsNotice } from "@/components/CallUsNotice";
 import { OrderForm } from "@/components/forms/OrderForm";
 import { NoSsr } from "@/components/NoSsr";
-import { PageHero } from "@/components/PageHero";
+import { OrderOpener } from "@/components/openers/OrderOpener";
 import { getMenu, getSettings } from "@/lib/api";
 
 export const metadata: Metadata = {
@@ -15,8 +15,7 @@ export default async function OrderPage() {
   const [menu, settings] = await Promise.all([getMenu(), getSettings()]);
   return (
     <>
-      <PageHero
-        eyebrow="Order food"
+      <OrderOpener
         title="Good food, wherever you are"
         body="Order for collection, whether you're staying with us or not, or have it brought to your room. Pay when you get it."
       />

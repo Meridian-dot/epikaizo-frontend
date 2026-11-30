@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { BunkerPlan } from "@/components/BunkerPlan";
 import { Baobab } from "@/components/Landscape";
-import { PageHero } from "@/components/PageHero";
+import { AboutOpener } from "@/components/openers/AboutOpener";
 import { PageSections } from "@/components/PageSections";
 import { BeadRow } from "@/components/Patterns";
 import { Photo } from "@/components/Photo";
@@ -34,10 +34,9 @@ export default async function AboutPage() {
 
   return (
     <>
-      <PageHero
-        eyebrow="Our story"
+      <AboutOpener
         title={content.title}
-        body={intro}
+        intro={intro}
         note={{
           title: "Since 2011",
           body: "Our doors have been open to travellers, locals and business visitors for well over a decade.",

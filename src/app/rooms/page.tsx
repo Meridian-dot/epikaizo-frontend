@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PageHero } from "@/components/PageHero";
 import { CallUsNotice } from "@/components/CallUsNotice";
+import { RoomsOpener } from "@/components/openers/RoomsOpener";
 import { PageSections } from "@/components/PageSections";
 import { BeadRow } from "@/components/Patterns";
 import { Reveal } from "@/components/Reveal";
@@ -27,10 +27,10 @@ export default async function RoomsPage() {
 
   return (
     <>
-      <PageHero
-        eyebrow="Accommodation"
+      <RoomsOpener
         title={content.title}
-        body={intro}
+        intro={intro}
+        rooms={rooms}
         note={{
           title: "Makalani country",
           body: "Outapi sits in the Omusati Region, where makalani palms rise over the flat, open land of the north. It is a convenient base for Outapi itself and for journeys on towards Ruacana.",
