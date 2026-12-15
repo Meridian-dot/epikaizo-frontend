@@ -236,3 +236,23 @@ export async function sendEventEnquiry(
   if (config.useMocks) return mockReceived("E", "new");
   return post<RequestReceived>("/public/event-enquiries", data);
 }
+
+// ---- Page views for the dashboard's "Site visits" stats ----
+
+// POST /public/visits. Only the page path and "first page of this visit" are
+// sent; nothing about the visitor. Never throws: a stats hiccup must not
+// break the page.
+export async function recordVisit(
+  path: string,
+  newSession: boolean,
+): Promise<void> {
+  if (config.useMocks || !config.apiUrl) return;
+  try {
+    await request<void>("/public/visits", {
+      method: "POST",
+      body: JSON.stringify({ path, newSession }),
+    });
+  } catch (error) {
+    console.warn("[api] Could not record a page view.", error);
+  }
+}

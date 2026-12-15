@@ -3,6 +3,7 @@ import { Karla, Rozha_One } from "next/font/google";
 import { Suspense, type ReactNode } from "react";
 import { PageLoader } from "@/components/PageLoader";
 import { ScrollToTop } from "@/components/ScrollToTop";
+import { VisitTracker } from "@/components/VisitTracker";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { site } from "@/content/site";
@@ -38,6 +39,7 @@ async function SiteFrame({ children }: { children: ReactNode }) {
   return (
     <>
       <ScrollToTop />
+      <VisitTracker />
       <SiteHeader phone={settings.phone} />
       <main id="main" className="flex-1">
         {children}
