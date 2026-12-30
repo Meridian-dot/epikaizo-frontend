@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { MapOnTap } from "@/components/MapOnTap";
 import { ContactOpener } from "@/components/openers/ContactOpener";
 import { PageSections } from "@/components/PageSections";
 import { Reveal } from "@/components/Reveal";
@@ -10,7 +11,7 @@ import { formatMoneyShort, formatTime } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: "Call, WhatsApp, email or visit Epikaizo Guesthouse in Outapi.",
+  description: "Call, WhatsApp, email or visit Epikaizo Guest House in Outapi.",
 };
 
 export default async function ContactPage() {
@@ -109,8 +110,8 @@ export default async function ContactPage() {
             <h2 className="text-4xl">Finding us</h2>
             <p className="mt-4 text-lg text-muted">{s.address}</p>
             <p className="mt-2 text-lg text-muted">
-              Right beside the Ombalantu Baobab Tree. Ask anyone in town for the
-              baobab, and you will find us next door. Free parking on site.
+              Next door to the Ombalantu Baobab Tree heritage site, which most
+              people in town can point you to. Free parking on site.
             </p>
             <a href={s.mapsUrl} {...newTab} className={`${btn.brown} mt-6`}>
               Open in Google Maps
@@ -128,31 +129,49 @@ export default async function ContactPage() {
               ))}
             </dl>
           </div>
-          <div className="overflow-hidden rounded-[2rem] border-4 border-white shadow-lg">
-            <iframe
-              title="Map showing Epikaizo Guesthouse in Outapi"
-              src="https://www.google.com/maps?q=Epikaizo+Guesthouse,+Outapi,+Namibia&output=embed"
-              className="h-full min-h-[24rem] w-full"
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-            />
-          </div>
+          <MapOnTap query="Epikaizo Guesthouse, Outapi, Namibia" />
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-5 py-16 text-center">
-        <h2 className="text-4xl">Ready when you are</h2>
-        <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <Link href="/book/room" className={btn.gold}>
-            Request a room
-          </Link>
-          <Link href="/book/table" className={btn.outlineBrown}>
-            Book a table
-          </Link>
-          <Link href="/order" className={btn.outlineBrown}>
-            Order food
-          </Link>
-        </div>
+      <section className="mx-auto max-w-6xl px-5 py-16">
+        <h2 className="text-center text-4xl sm:text-5xl">Ready when you are</h2>
+        <ul className="mt-8 grid gap-4 md:grid-cols-3">
+          {[
+            {
+              href: "/book/room",
+              title: "Request a room",
+              text: "Choose your dates and how we make up the beds.",
+            },
+            {
+              href: "/order",
+              title: "Order food",
+              text: "Collect it, have it in your room, or reserve a table.",
+            },
+            {
+              href: "/events#enquire",
+              title: "Host an event",
+              text: "Tell us about your meeting, training or gathering.",
+            },
+          ].map((a) => (
+            <li key={a.href}>
+              <Link
+                href={a.href}
+                className="group flex h-full flex-col rounded-3xl bg-brown p-7 text-white transition-colors hover:bg-brown-soft"
+              >
+                <span className="font-display text-3xl text-gold-light">
+                  {a.title}
+                </span>
+                <span className="mt-2 text-white/80">{a.text}</span>
+                <span
+                  aria-hidden="true"
+                  className="mt-6 text-2xl text-gold transition-transform group-hover:translate-x-1"
+                >
+                  →
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
     </>
   );
