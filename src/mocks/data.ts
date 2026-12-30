@@ -21,7 +21,7 @@ import type {
 // ---------------------------------------------------------------- Settings
 
 export const mockSettings: PublicSettings = {
-  phone: "+264 81 8230 233",
+  phone: "+264 81 823 0233",
   whatsapp: "+264818230233",
   email: "epikaizoguesthouse@gmail.com",
   address: "Erf 1140, Outapi, Omusati Region, Namibia",
@@ -32,17 +32,19 @@ export const mockSettings: PublicSettings = {
   lateCheckOutFeePerHour: 50,
   freeChildAgeMax: 12,
   hallCapacity: 60,
+  hallAreaM2: null,
+  roomCount: 16,
   restaurant: {
-    openingTime: "07:00",
+    openingTime: "08:00",
     closingTime: "22:00",
-    slotMinutes: 300,
+    slotMinutes: 30,
     maxCoversPerSlot: 70,
   },
   foodOrders: {
     isOrderingOpen: true,
-    roomServiceFrom: "07:00",
+    roomServiceFrom: "08:00",
     roomServiceUntil: "22:00",
-    collectionFrom: "09:00",
+    collectionFrom: "08:00",
     collectionUntil: "22:00",
     roomServiceFee: 20,
     prepMinutes: 45,
@@ -59,11 +61,10 @@ const amenity = {
   bathroom: { id: 4, name: "Private bathroom", icon: "bath" },
   closet: { id: 5, name: "Closet", icon: "closet" },
   kettle: { id: 6, name: "Kettle and coffee", icon: "kettle" },
-  balcony: { id: 7, name: "Balcony", icon: "balcony" },
   sharedBath: { id: 8, name: "Shared bathroom and shower", icon: "bath" },
   sharedLounge: {
     id: 9,
-    name: "Shared sitting room with air conditioning and TV",
+    name: "Shared sitting room",
     icon: "lounge",
   },
   parking: { id: 10, name: "Free parking", icon: "parking" },
@@ -85,7 +86,6 @@ function setup(
   name: string,
   maxGuests: number,
   pricePerNight: number,
-  onRequestOnly = false,
 ): RoomSetup {
   setupId += 1;
   return {
@@ -96,77 +96,63 @@ function setup(
     pricePerNight,
     isActive: true,
     sortOrder: setupId,
-    onRequestOnly,
+    onRequestOnly: false,
   };
 }
 
+// The 16 real rooms (client, 27 Dec 2026). Same data as the backend's
+// migration 0006. Prices for the new bed setups still need the client's OK.
 export const mockRooms: Room[] = [
   {
     id: 1,
-    name: "Type I Family Room",
-    slug: "type-i-family",
+    name: "Standard Room",
+    slug: "standard",
     description:
-      "Our most spacious rooms, with two 3/4 beds and room for a single bed when the family comes along.\n\nSet the beds up as a twin, push them together as a double, or add the single bed for a family of three. Tell us what you need and we will have the room ready when you arrive.",
-    maxGuests: 3,
-    totalUnits: 2,
+      "A comfortable room with its own bathroom, made up the way you like it: one queen bed, one 3/4 bed, or two 3/4 beds for two people who want their own.\n\nSome of the upstairs rooms have a balcony. If you would like one, tell us in your note and we will do our best.",
+    maxGuests: 2,
+    totalUnits: 10,
     isActive: true,
     sortOrder: 1,
     amenities: standard,
     photos: [],
     setups: [
-      setup(1, "Single", 1, 440),
-      setup(1, "Twin", 2, 550),
-      setup(1, "Double", 2, 550),
-      setup(1, "Family (twin + single)", 3, 850),
-      setup(1, "Family (double + single)", 3, 850),
+      setup(1, "Double, queen bed", 2, 550),
+      setup(1, "Single, queen bed", 1, 400),
+      setup(1, "Twin, two 3/4 beds", 2, 550),
+      setup(1, "Single, 3/4 bed", 1, 400),
     ],
   },
   {
     id: 2,
-    name: "Type II Standard Room, Upstairs",
-    slug: "type-ii-upstairs",
+    name: "Family Room",
+    slug: "family",
     description:
-      "A comfortable standard room on the upper floor with its own balcony, a good spot for the evening breeze after a long day on the road.\n\nTwo 3/4 beds that we set up as a twin or push together as a double.",
-    maxGuests: 2,
-    totalUnits: 5,
+      "Our most spacious rooms. We can make them up for a family, for a couple, for two friends, or for one person who likes the extra space.\n\nFamilies can choose a queen bed with a single, or two 3/4 beds with a single.",
+    maxGuests: 3,
+    totalUnits: 2,
     isActive: true,
     sortOrder: 2,
-    amenities: [...standard, amenity.balcony],
+    amenities: standard,
     photos: [],
     setups: [
-      setup(2, "Single", 1, 400),
-      setup(2, "Twin", 2, 550),
-      setup(2, "Double", 2, 550),
+      setup(2, "Family, queen bed and single", 3, 850),
+      setup(2, "Family, two 3/4 beds and single", 3, 850),
+      setup(2, "Double, queen bed", 2, 550),
+      setup(2, "Twin, two beds", 2, 550),
+      setup(2, "Single, queen bed", 1, 440),
+      setup(2, "Single, 3/4 bed", 1, 440),
     ],
   },
   {
     id: 3,
-    name: "Type II Standard Room, Downstairs",
-    slug: "type-ii-downstairs",
+    name: "Compact Bunker Room",
+    slug: "compact-bunker",
     description:
-      "A comfortable standard room on the ground floor, close to the restaurant and the parking.\n\nTwo 3/4 beds that we set up as a twin or push together as a double.",
+      "Sleep inside the old cross-shaped bunker. Each of these four small rooms has one 3/4 bed, for one person or for two who don't mind sleeping close.\n\nThe bathroom and shower are shared, and so is the bunker's sitting room.",
     maxGuests: 2,
-    totalUnits: 5,
+    totalUnits: 4,
     isActive: true,
     sortOrder: 3,
-    amenities: standard,
-    photos: [],
-    setups: [
-      setup(3, "Single", 1, 400),
-      setup(3, "Twin", 2, 550),
-      setup(3, "Double", 2, 550),
-    ],
-  },
-  {
-    id: 4,
-    name: "Type III Compact Bunker Room",
-    slug: "type-iii-bunker",
-    description:
-      "Sleep inside the foundations of the original cross-shaped bunker the guesthouse was built on. These compact rooms have one 3/4 bed and offer something rather unusual: a night within a structure that is part of the site's history.\n\nBathroom and shower are shared, and guests share the bunker's sitting room, with air conditioning and a television.",
-    maxGuests: 1,
-    totalUnits: 5,
-    isActive: true,
-    sortOrder: 4,
     amenities: [
       amenity.aircon,
       amenity.sharedBath,
@@ -175,8 +161,8 @@ export const mockRooms: Room[] = [
     ],
     photos: [],
     setups: [
-      setup(4, "Single", 1, 300),
-      setup(4, "Couple on one 3/4 bed", 2, 400, true),
+      setup(3, "Single, 3/4 bed", 1, 300),
+      setup(3, "For two, one 3/4 bed", 2, 400),
     ],
   },
 ];
@@ -412,32 +398,32 @@ export const mockMenu: MenuCategory[] = [
 export const mockContent: PageContent[] = [
   {
     key: "home",
-    title: "Stay Somewhere with a Story to Tell.",
-    body: "Discover the warmth of Namibian hospitality at Epikaizo Guesthouse, where history, culture and comfort meet. Right beside the iconic Ombalantu Baobab Tree in the heart of Outapi, we offer a welcoming place to rest, dine and experience the character of northern Namibia.",
+    title: "Welcome to Epikaizo Guest House",
+    body: "Comfortable rooms, a restaurant locals love and a warm welcome in the heart of Outapi, northern Namibia. Our doors have been open since 2011.",
   },
   {
     key: "about",
-    title: "A Place Where History Lives On.",
-    body: "Epikaizo Guesthouse was established in 2011 with a simple purpose: to give visitors to Outapi a welcoming place to stay, good food and genuine hospitality.\n\nOver the years it has become more than accommodation. It is a place where travellers, locals and business visitors meet, share experiences and enjoy a little of what northern Namibia has to offer.\n\nWhat makes Epikaizo particularly special is its history. The guesthouse was built on the foundations of an old cross-shaped military bunker. Rather than letting it disappear into the past, parts of it have become part of the guesthouse itself.",
-  },
-  {
-    key: "contact",
-    title: "Come and Say Hello.",
-    body: "Whether you are planning a stay, booking a table for the family or organising a training for your team, we are happy to help. Call or WhatsApp us, send an email, or simply walk in. You will find us right beside the Ombalantu Baobab Tree in Outapi.",
+    title: "A Place Where History Lives On",
+    body: "Epikaizo Guest House opened in 2011 with a simple purpose: to give visitors to Outapi a welcoming place to stay, good food and genuine hospitality.\n\nPart of the guest house sits in an old cross-shaped military bunker. Rather than let it disappear into the past, we made it part of the place.",
   },
   {
     key: "rooms",
     title: "Rest Easy. Feel at Home.",
-    body: "After a long day on the road, a busy schedule or an adventure through northern Namibia, you deserve somewhere comfortable to unwind.\n\nWhether you are travelling alone, visiting with family or staying in Outapi for business, we have a room for you, with a welcoming atmosphere, a convenient location and free parking.",
+    body: "Sixteen rooms of three types: standard, family and four small ones inside the old bunker. Pick the type you like, then tell us how to make up the beds.",
   },
   {
     key: "restaurant",
-    title: "Good Food. Generous Hospitality. A Taste of Home.",
-    body: "At Epikaizo Restaurant we believe good food should bring people together. Our kitchen combines traditional Namibian flavours with familiar Western dishes, so there is something for adventurous diners and for those who simply enjoy a good, satisfying meal.\n\nWhether you are a local stopping by for lunch, a traveller exploring the north or a guest staying with us, there is always a seat waiting.",
+    title: "Good Food. Generous Hospitality.",
+    body: "Traditional Namibian dishes, familiar Western plates and the pizza everyone in Outapi talks about. Come for breakfast, stop in for lunch or sit down to dinner.",
   },
   {
     key: "events",
-    title: "A Space to Meet, Learn and Connect.",
-    body: "Whether you are organising a corporate meeting, a training session, a community gathering or a workshop, Epikaizo Guesthouse offers a practical venue for bringing people together in the heart of Outapi.\n\nOur hall holds about 60 people, and our kitchen can feed the whole group.",
+    title: "A Space to Meet, Learn and Connect",
+    body: "A practical hall for meetings, training and workshops in Outapi, with meals from our own kitchen and rooms for people who stay over.",
+  },
+  {
+    key: "contact",
+    title: "Come and Say Hello",
+    body: "Planning a stay, a family dinner or a training for your team? Call, WhatsApp or email us, or simply walk in.",
   },
 ];
