@@ -167,59 +167,79 @@ export function AmenityIcon({ icon }: { icon: string | null }) {
   );
 }
 
-/** Bed layout for a setup, worked out from its name. */
-export function BedDiagram({ setupName }: { setupName: string }) {
+// The beds in a setup, worked out from its name: [width, pillows] each.
+function bedsFor(setupName: string): [number, number][] {
   const name = setupName.toLowerCase();
-  const family = name.includes("family");
-  const together = name.includes("double") || name.includes("couple");
-  const single = name.startsWith("single");
-  const twoPillows = name.includes("couple");
+  const single: [number, number] = [18, 1];
+  const threeQuarter: [number, number] = [26, 1];
+  const queen: [number, number] = [44, 2];
+  if (name.includes("family"))
+    return name.includes("queen") || name.includes("double")
+      ? [queen, single]
+      : [threeQuarter, threeQuarter, single];
+  if (name.includes("twin")) return [threeQuarter, threeQuarter];
+  if (name.includes("for two") || name.includes("couple")) return [[26, 2]];
+  if (name.includes("queen")) return [[44, name.includes("single") ? 1 : 2]];
+  if (name.includes("double")) return [queen];
+  return [threeQuarter];
+}
 
-  const bed = (x: number, w: number, pillows: number, key: string) => (
-    <g key={key}>
-      <rect
-        x={x}
-        y="10"
-        width={w}
-        height="44"
-        rx="4"
-        fill="#faf5ec"
-        stroke="#3e160c"
-        strokeWidth="2"
-      />
-      {Array.from({ length: pillows }, (_, i) => (
-        <rect
-          key={i}
-          x={x + 4 + (i * (w - 8)) / pillows}
-          y="14"
-          width={(w - 8) / pillows - (pillows > 1 ? 3 : 0)}
-          height="9"
-          rx="3"
-          fill="#e8d8a6"
-        />
-      ))}
-      <rect
-        x={x}
-        y="30"
-        width={w}
-        height="24"
-        rx="4"
-        fill="#b9942c"
-        opacity="0.35"
-      />
-    </g>
+/** Bed layout for a setup, drawn to scale with each other. */
+export function BedDiagram({
+  setupName,
+  className = "h-14 w-24",
+}: {
+  setupName: string;
+  className?: string;
+}) {
+  const beds = bedsFor(setupName);
+  const gap = 8;
+  const width = beds.reduce((sum, [w]) => sum + w, 0) + gap * (beds.length - 1);
+  const starts = beds.map(
+    (_, i) =>
+      (104 - width) / 2 +
+      beds.slice(0, i).reduce((sum, [w]) => sum + w + gap, 0),
   );
-
-  let beds: React.ReactNode[];
-  if (twoPillows) beds = [bed(34, 32, 2, "a")];
-  else if (single) beds = [bed(40, 24, 1, "a")];
-  else if (together) beds = [bed(16, 48, 2, "a")];
-  else beds = [bed(12, 24, 1, "a"), bed(54, 24, 1, "b")];
-  if (family) beds.push(bed(84, 16, 1, "c"));
-
   return (
-    <svg aria-hidden="true" viewBox="0 0 104 64" className="h-14 w-24">
-      {beds}
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 104 64"
+      className={`shrink-0 ${className}`}
+    >
+      {beds.map(([w, pillows], i) => (
+        <g key={i}>
+          <rect
+            x={starts[i]}
+            y="10"
+            width={w}
+            height="44"
+            rx="4"
+            fill="#faf5ec"
+            stroke="#3e160c"
+            strokeWidth="2"
+          />
+          {Array.from({ length: pillows }, (_, p) => (
+            <rect
+              key={p}
+              x={starts[i] + 4 + (p * (w - 6)) / pillows}
+              y="14"
+              width={(w - 8) / pillows - (pillows > 1 ? 1 : 0)}
+              height="9"
+              rx="3"
+              fill="#e8d8a6"
+            />
+          ))}
+          <rect
+            x={starts[i]}
+            y="30"
+            width={w}
+            height="24"
+            rx="4"
+            fill="#b9942c"
+            opacity="0.35"
+          />
+        </g>
+      ))}
     </svg>
   );
 }

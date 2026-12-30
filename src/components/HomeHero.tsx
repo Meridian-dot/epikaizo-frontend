@@ -1,8 +1,8 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { Baobab, Homestead, Horizon, Palm } from "@/components/Landscape";
 import { WovenBand } from "@/components/Patterns";
 import {
   phaseOf,
@@ -10,16 +10,24 @@ import {
   type DayPhase,
 } from "@/components/useOutapiTime";
 import { btn } from "@/components/ui";
+import { sitePhotos } from "@/content/photos";
 import { paragraphs } from "@/lib/format";
 
-// The home page hero. The sky follows the real time of day in Outapi, so a
-// guest browsing at night sees the stars over the baobab, and someone
-// browsing at lunchtime sees the bright, hazy north. The scene shifts gently
-// with the pointer and scroll (not with reduced motion).
+// The home page hero: the guest house itself, under a sky that follows the
+// real time of day in Outapi. The sun or moon crosses above the roof, stars
+// come out at night, and the building darkens with the light. The scene shifts
+// gently with the pointer and scroll (not with reduced motion).
 
 const skies: Record<
   DayPhase,
-  { top: string; mid: string; low: string; sun: string; light: boolean }
+  {
+    top: string;
+    mid: string;
+    low: string;
+    sun: string;
+    light: boolean;
+    photo: string; // how the light falls on the building
+  }
 > = {
   dawn: {
     top: "#4a1e14",
@@ -27,6 +35,7 @@ const skies: Record<
     low: "#ecb769",
     sun: "#f6d48a",
     light: false,
+    photo: "brightness(0.85) sepia(0.25) saturate(1.1)",
   },
   day: {
     top: "#efdcb2",
@@ -34,6 +43,7 @@ const skies: Record<
     low: "#fbf4e4",
     sun: "#ffffff",
     light: true,
+    photo: "none",
   },
   dusk: {
     top: "#3e160c",
@@ -41,6 +51,7 @@ const skies: Record<
     low: "#e2a043",
     sun: "#f4c66a",
     light: false,
+    photo: "brightness(0.72) sepia(0.35) saturate(1.2)",
   },
   night: {
     top: "#0f0506",
@@ -48,6 +59,7 @@ const skies: Record<
     low: "#6a3520",
     sun: "#f3ead6",
     light: false,
+    photo: "brightness(0.42) saturate(0.75)",
   },
 };
 
@@ -92,10 +104,10 @@ export function HomeHero({ title, body }: { title: string; body: string }) {
   const hour = now ? now.hour + now.minute / 60 : 18.5;
   const dayProgress =
     phase === "night" ? ((hour + 4) % 24) / 9 : (hour - 5) / 15;
-  // Kept to the right half, so it never sits behind the headline.
+  // Kept above the roof on the right, so it never sits behind the headline.
   const progress = Math.min(Math.max(dayProgress, 0), 1);
-  const sunX = 56 + progress * 34;
-  const sunY = 62 - Math.sin(progress * Math.PI) * 48;
+  const sunX = 50 + progress * 42;
+  const sunY = 17 - Math.sin(progress * Math.PI) * 13;
   const textColour = sky.light ? "text-brown" : "text-white";
 
   return (
@@ -127,7 +139,7 @@ export function HomeHero({ title, body }: { title: string; body: string }) {
         )}
         <div
           data-depth="0.2"
-          className="absolute top-[66%] left-[var(--sun-x)] size-20 rounded-full blur-[1px] sm:top-[var(--sun-y)] sm:size-32"
+          className="absolute top-[46%] right-8 size-12 rounded-full blur-[1px] sm:top-[var(--sun-y)] sm:right-auto sm:left-[var(--sun-x)] sm:size-24"
           style={{
             ["--sun-x" as string]: `${sunX}%`,
             ["--sun-y" as string]: `${sunY}%`,
@@ -136,50 +148,28 @@ export function HomeHero({ title, body }: { title: string; body: string }) {
             transition: "left 2s ease, top 2s ease",
           }}
         />
-        <div
-          data-depth="0.35"
-          className="absolute inset-x-0 bottom-[16%] opacity-40"
-        >
-          <Horizon className="h-16 w-full sm:h-24" />
-        </div>
-        <div
-          data-depth="0.5"
-          className="absolute bottom-[14%] left-[4%] w-28 sm:w-40"
-        >
-          <Homestead className="w-full" />
-        </div>
-        <div
-          data-depth="0.6"
-          className="absolute bottom-[12%] left-[30%] hidden w-16 sm:block md:w-20"
-        >
-          <Palm className="w-full" />
-        </div>
-        <div
-          data-depth="0.75"
-          className="absolute -right-16 bottom-[6%] w-[22rem] sm:right-[2%] sm:w-[30rem] lg:w-[38rem]"
-        >
-          <Baobab className="w-full" />
-        </div>
-        <div
-          data-depth="0.9"
-          className="absolute right-[46%] bottom-[8%] w-14 sm:w-20"
-        >
-          <Palm className="w-full" />
-        </div>
-        <div className="absolute inset-x-0 bottom-0">
-          <Horizon className="h-20 w-full sm:h-28" />
-          <div className="h-[6vh] bg-brown-deep" />
+        {/* The guest house. Its flat roofline meets the sky. */}
+        <div className="absolute inset-x-0 bottom-0 h-[42%] md:left-auto md:h-[74%] md:w-[56%]">
+          <Image
+            src={sitePhotos.guesthouse.url}
+            alt=""
+            fill
+            priority
+            sizes="(min-width: 768px) 56vw, 100vw"
+            className="object-cover object-[50%_8%] md:[mask-image:linear-gradient(90deg,transparent,#000_28%)]"
+            style={{ filter: sky.photo, transition: "filter 1.5s ease" }}
+          />
         </div>
       </div>
 
       <div
-        className={`mx-auto flex min-h-[88svh] max-w-6xl flex-col px-5 pt-14 pb-56 sm:pt-24 sm:pb-72 ${textColour}`}
+        className={`mx-auto flex min-h-[88svh] max-w-6xl flex-col px-5 pt-14 pb-[26rem] sm:pt-20 md:justify-center md:pb-28 ${textColour}`}
       >
         <p className="animate-rise text-sm font-bold tracking-[0.2em] uppercase opacity-90">
           {now ? (
             <>
-              <span>{now.greeting.local}</span> · {now.greeting.english} from
-              Outapi · <span className="tabular-nums">{now.time}</span>
+              {now.greeting.english} from Outapi ·{" "}
+              <span className="tabular-nums">{now.time}</span>
             </>
           ) : (
             "Welcome to Outapi"
@@ -187,11 +177,11 @@ export function HomeHero({ title, body }: { title: string; body: string }) {
         </p>
         <h1
           id="hero-title"
-          className={`mt-4 max-w-3xl animate-rise text-5xl [animation-delay:120ms] sm:text-7xl ${textColour}`}
+          className={`mt-4 animate-rise text-[clamp(3rem,8.2vw,7.5rem)] leading-[0.98] text-balance [animation-delay:120ms] md:max-w-[62%] ${textColour}`}
         >
           {title}
         </h1>
-        <div className="mt-6 max-w-xl animate-rise space-y-3 text-lg [animation-delay:240ms] sm:text-xl">
+        <div className="mt-6 max-w-md animate-rise space-y-3 text-lg [animation-delay:240ms] sm:text-xl">
           {paragraphs(body).map((p) => (
             <p key={p}>{p}</p>
           ))}
