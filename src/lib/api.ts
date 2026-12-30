@@ -22,6 +22,7 @@ import type {
   ContentKey,
   EventEnquiryRequest,
   FoodOrderRequest,
+  FreeRooms,
   IsoDate,
   MenuCategory,
   PageContent,
@@ -32,6 +33,7 @@ import type {
   RoomAvailability,
   RoomBookingRequest,
   TableBookingRequest,
+  TableSlot,
 } from "@/lib/types";
 import { addDays, nightsBetween } from "@/lib/format";
 
@@ -162,8 +164,7 @@ export async function getSettings(): Promise<PublicSettings> {
   );
 }
 
-// The dashboard's "Gallery photos". PROPOSED endpoint (Dev B): until it
-// exists the API answers 404 and the site simply shows no gallery.
+// The dashboard's "Gallery photos".
 export async function getGallery(): Promise<Photo[]> {
   if (config.useMocks) return [];
   try {
@@ -175,9 +176,46 @@ export async function getGallery(): Promise<Photo[]> {
   }
 }
 
+// Start times with seats left for a party. null = couldn't check.
+export async function getTableSlots(
+  date: IsoDate,
+  partySize: number,
+): Promise<TableSlot[] | null> {
+  if (config.useMocks) return null;
+  try {
+    const query = new URLSearchParams({ date, partySize: String(partySize) });
+    const found = await request<{ slots: TableSlot[] }>(
+      `/public/restaurant/slots?${query}`,
+    );
+    return found.slots;
+  } catch {
+    return null;
+  }
+}
+
+// Free rooms of every type for a whole stay. null = couldn't check.
+export async function getFreeRooms(
+  from: IsoDate,
+  to: IsoDate,
+): Promise<FreeRooms | null> {
+  if (config.useMocks) {
+    const rooms = mockRooms.map((r) => ({
+      roomTypeId: r.id,
+      name: r.name,
+      available: r.totalUnits,
+    }));
+    return { total: 16, queen: 12, rooms };
+  }
+  try {
+    const query = new URLSearchParams({ from, to });
+    return await request<FreeRooms>(`/public/free-rooms?${query}`);
+  } catch {
+    return null;
+  }
+}
+
 // Rooms of one type free on each night from `from` up to, not including, `to`.
-// Live at GET /rooms/:id/availability (not under /public yet; ask Dev B to add
-// /public/rooms/:id/availability and change the path here). Returns null when
+// Returns null when
 // it can't be checked, so the form still lets the guest send a request.
 export async function getRoomAvailability(
   roomTypeId: number,
@@ -196,7 +234,7 @@ export async function getRoomAvailability(
   try {
     const query = new URLSearchParams({ from, to });
     return await request<RoomAvailability>(
-      `/rooms/${roomTypeId}/availability?${query}`,
+      `/public/rooms/${roomTypeId}/availability?${query}`,
     );
   } catch {
     return null;

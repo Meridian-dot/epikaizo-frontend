@@ -53,7 +53,18 @@ export type Room = {
 };
 
 export type DietaryTag =
-  "vegetarian" | "vegan" | "halal" | "gluten-free" | "contains-nuts" | "spicy";
+  | "vegetarian"
+  | "vegan"
+  | "halal"
+  | "gluten-free"
+  | "contains-nuts"
+  | "spicy"
+  | "contains-alcohol"
+  | "alcohol-free"
+  | "contains-caffeine"
+  | "caffeine-free"
+  | "sugar-free"
+  | "dairy-free";
 
 export type MenuItem = {
   id: number;
@@ -108,6 +119,21 @@ export type RoomAvailability = {
   nights: { date: IsoDate; available: number }[];
 };
 
+// GET /public/restaurant/slots
+export type TableSlot = {
+  time: TimeOfDay;
+  seatsLeft: number;
+  available: boolean;
+};
+
+// GET /public/free-rooms. Rooms free for the whole stay. `queen` = how many of
+// them can still be made up with a queen bed.
+export type FreeRooms = {
+  total: number;
+  queen: number;
+  rooms: { roomTypeId: number; name: string; available: number }[];
+};
+
 // Public settings in one object. Restaurant hours and seats are in the spec
 // (RestaurantSettings); the rest is PROPOSED (SiteSettings, FoodOrderSettings).
 export type PublicSettings = {
@@ -122,6 +148,8 @@ export type PublicSettings = {
   lateCheckOutFeePerHour: number;
   freeChildAgeMax: number;
   hallCapacity: number;
+  hallAreaM2?: number | null; // null or missing = not shown
+  roomCount?: number; // room numbers run from 1 to this (16)
   restaurant: {
     openingTime: TimeOfDay;
     closingTime: TimeOfDay;
@@ -174,10 +202,11 @@ export type TableBookingRequest = {
 
 export type Fulfilment = "room-service" | "collection";
 
-// PROPOSED: food ordering is not in the Docking Spec yet.
 export type FoodOrderRequest = {
   fulfilment: Fulfilment;
-  roomNumber: string | null; // only for room service
+  roomNumber: string | null; // only for room service, "1" to "16"
+  paymentMethod: "cash" | "card";
+  email: string; // optional: "" when not given
   items: OrderLineRequest[];
   guestName: string;
   phone: string;

@@ -1,19 +1,21 @@
 import type { Metadata } from "next";
+import { Doodles } from "@/components/Doodles";
 import { BunkerPlan } from "@/components/BunkerPlan";
-import { Baobab } from "@/components/Landscape";
 import { AboutOpener } from "@/components/openers/AboutOpener";
 import { PageSections } from "@/components/PageSections";
 import { BeadRow } from "@/components/Patterns";
 import { Photo } from "@/components/Photo";
 import { Reveal } from "@/components/Reveal";
-import { eyebrow } from "@/components/ui";
-import { getGallery, getPageContent } from "@/lib/api";
-import { pagePhoto, splitPageContent } from "@/lib/content";
+import { btn, eyebrow, newTab } from "@/components/ui";
+import { sitePhotos } from "@/content/photos";
+import { bunkerStory } from "@/content/site";
+import { getGallery, getPageContent, getSettings } from "@/lib/api";
+import { splitPageContent } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Our story",
   description:
-    "Since 2011, a guesthouse built on a historic cross-shaped bunker beside the Ombalantu Baobab Tree in Outapi.",
+    "Since 2011, a guest house in Outapi with rooms in and around an old cross-shaped bunker.",
 };
 
 const values = [
@@ -26,22 +28,16 @@ const values = [
 ];
 
 export default async function AboutPage() {
-  const [content, gallery] = await Promise.all([
+  const [content, gallery, settings] = await Promise.all([
     getPageContent("about"),
     getGallery(),
+    getSettings(),
   ]);
   const { intro, sections } = splitPageContent(content);
 
   return (
     <>
-      <AboutOpener
-        title={content.title}
-        intro={intro}
-        note={{
-          title: "Since 2011",
-          body: "Our doors have been open to travellers, locals and business visitors for well over a decade.",
-        }}
-      />
+      <AboutOpener title={content.title} intro={intro} />
 
       <PageSections sections={sections} className="pb-0 sm:pb-0" />
 
@@ -51,18 +47,15 @@ export default async function AboutPage() {
         className="mx-auto max-w-6xl scroll-mt-32 px-5 py-16 sm:py-24"
       >
         <Reveal className="max-w-2xl">
-          <p className={eyebrow}>Beneath the guesthouse</p>
-          <h2 id="bunker-title" className="mt-3 text-4xl sm:text-5xl">
-            A story preserved in time
+          <h2 id="bunker-title" className="text-4xl sm:text-5xl">
+            The bunker
           </h2>
           <BeadRow className="mt-5" />
-          <p className="mt-5 text-lg text-muted">
-            Today the bunker houses some of our smaller rooms, a comfortable
-            air-conditioned sitting room with a television, and a small
-            historical display of memorabilia, political clothing and other
-            artefacts. It is a reminder that buildings, much like people, carry
-            stories worth preserving.
-          </p>
+          <div className="mt-5 space-y-4 text-lg text-muted">
+            {bunkerStory.map((p) => (
+              <p key={p}>{p}</p>
+            ))}
+          </div>
         </Reveal>
         <div className="mt-12">
           <BunkerPlan />
@@ -74,17 +67,14 @@ export default async function AboutPage() {
         aria-labelledby="outapi-title"
         className="relative scroll-mt-32 overflow-hidden bg-brown text-white"
       >
-        <Baobab className="pointer-events-none absolute -right-24 bottom-0 w-[36rem] opacity-25 [&_path]:stroke-gold [&_path[fill]]:fill-gold" />
+        <Doodles className="text-gold opacity-[0.13]" />
         <div className="relative mx-auto max-w-6xl px-5 py-16 sm:py-24">
           <Reveal className="max-w-2xl">
-            <p className={`${eyebrow} text-gold-light`}>
-              In the heart of Outapi
-            </p>
             <h2
               id="outapi-title"
               className="mt-3 text-4xl text-white sm:text-5xl"
             >
-              Neighbours with the Tree of Life
+              In the heart of Outapi
             </h2>
             <div className="mt-5 space-y-4 text-lg text-white/85">
               <p>
@@ -93,10 +83,9 @@ export default async function AboutPage() {
                 northern Namibia.
               </p>
               <p>
-                We are right beside the famous Ombalantu Baobab Tree, known as
-                the Tree of Life. With a history spanning centuries, it has
-                served as a place of refuge, worship and communication, and is
-                one of the region&apos;s most remarkable heritage landmarks.
+                Our neighbour is the Ombalantu Baobab Tree heritage site. It is
+                not part of the guest house, but it is right next door and well
+                worth the visit.
               </p>
               <p>
                 Our location makes us a convenient base for exploring Outapi,
@@ -115,7 +104,7 @@ export default async function AboutPage() {
           </h2>
           <div className="mt-5 space-y-4 text-lg text-muted">
             <p>
-              A good guesthouse should offer more than a bed and a roof. It
+              A good guest house should offer more than a bed and a roof. It
               should be a place where visitors feel welcome, where good food is
               shared, where people can gather, and where every guest is treated
               with genuine warmth.
@@ -139,17 +128,40 @@ export default async function AboutPage() {
         </Reveal>
         <Reveal delay={120} className="grid grid-cols-2 gap-4">
           <Photo
-            photo={pagePhoto(content, 0)}
-            label="Historical display"
+            photo={sitePhotos.guesthouse}
+            label="The team"
             className="aspect-[3/4] rounded-[2rem]"
           />
           <Photo
-            photo={pagePhoto(content, 1)}
-            label="The sitting room"
+            photo={sitePhotos.bunker}
+            label="Inside the bunker"
             className="mt-10 aspect-[3/4] rounded-[2rem]"
           />
         </Reveal>
       </section>
+
+      {/* Real guest reviews, on Google. Quote one here only word for word, with
+          the guest's name, once the client has picked them. */}
+      {settings.mapsUrl && (
+        <section className="mx-auto max-w-6xl px-5 pb-16 sm:pb-24">
+          <div className="flex flex-col items-start gap-6 rounded-[2rem] bg-sand-deep p-8 sm:p-12 md:flex-row md:items-center md:justify-between">
+            <div className="max-w-xl">
+              <h2 className="text-3xl sm:text-4xl">What guests say about us</h2>
+              <p className="mt-3 text-lg text-muted">
+                Read what people wrote after their stay or their dinner, or tell
+                others about yours.
+              </p>
+            </div>
+            <a
+              href={settings.mapsUrl}
+              {...newTab}
+              className={`${btn.brown} shrink-0`}
+            >
+              See our Google reviews
+            </a>
+          </div>
+        </section>
+      )}
 
       {gallery.length > 0 && (
         <section

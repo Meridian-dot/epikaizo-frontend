@@ -1,16 +1,12 @@
 import type { Metadata } from "next";
 import { EventEnquiryForm } from "@/components/forms/EventEnquiryForm";
 import { NoSsr } from "@/components/NoSsr";
-import { NorthNote } from "@/components/openers/Editorial";
 import { EventsOpener } from "@/components/openers/EventsOpener";
 import { sitePhotos } from "@/content/photos";
 import { PageSections } from "@/components/PageSections";
-import { BeadRow } from "@/components/Patterns";
-import { Photo } from "@/components/Photo";
-import { Reveal } from "@/components/Reveal";
-import { eyebrow } from "@/components/ui";
-import { getPageContent, getSettings } from "@/lib/api";
-import { pagePhoto, splitPageContent } from "@/lib/content";
+import { PhotoStrip } from "@/components/PhotoStrip";
+import { getGallery, getPageContent, getSettings } from "@/lib/api";
+import { splitPageContent } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Meetings & Events",
@@ -19,11 +15,42 @@ export const metadata: Metadata = {
 };
 
 export default async function EventsPage() {
-  const [content, settings] = await Promise.all([
+  const [content, settings, gallery] = await Promise.all([
     getPageContent("events"),
     getSettings(),
+    getGallery(),
   ]);
   const { intro, sections } = splitPageContent(content);
+  // The dashboard's gallery photos first, then our own.
+  const photos = [
+    ...[...gallery].sort((a, b) => a.sortOrder - b.sortOrder),
+    sitePhotos.conference,
+    sitePhotos.bunker,
+    sitePhotos.guesthouse,
+  ];
+  const offer: [string, string][] = [
+    [
+      "Meetings and planning days",
+      `Tables and chairs for about ${settings.hallCapacity} people in one hall.`,
+    ],
+    [
+      "Training and workshops",
+      "Tell us how you would like the hall set up and we prepare it before you arrive.",
+    ],
+    [
+      "Meals for the group",
+      "Our own kitchen can feed everyone, including platters to share.",
+    ],
+    [
+      "Rooms for people who stay over",
+      `${settings.roomCount ?? 16} rooms on the same site, single, double or twin.`,
+    ],
+    [
+      "A private dinner in the bunker",
+      "The bunker's dining room opens on request.",
+    ],
+    ["Community gatherings", "Not only for business: everyone is welcome."],
+  ];
 
   return (
     <>
@@ -31,64 +58,50 @@ export default async function EventsPage() {
         title={content.title}
         intro={intro}
         capacity={settings.hallCapacity}
+        areaM2={settings.hallAreaM2 ?? null}
+        roomCount={settings.roomCount ?? 16}
         photo={sitePhotos.conference}
         phone={settings.phone}
         whatsapp={settings.whatsapp}
       />
 
       <section
-        id="hall"
-        className="mx-auto grid max-w-6xl scroll-mt-36 gap-10 px-5 py-16 md:grid-cols-2 md:items-center"
+        id="photos"
+        aria-labelledby="photos-title"
+        className="mx-auto max-w-6xl scroll-mt-36 px-5 pt-14 pb-10"
       >
-        <Reveal>
-          <Photo
-            photo={pagePhoto(content, 0)}
-            label="The hall"
-            className="aspect-[4/3] rounded-[2rem]"
-          />
-        </Reveal>
-        <Reveal delay={120}>
-          <p className={eyebrow}>The hall</p>
-          <h2 className="mt-3 text-4xl">
-            Room for about {settings.hallCapacity} people
-          </h2>
-          <BeadRow className="mt-5" />
-          <ul
-            id="included"
-            className="mt-6 scroll-mt-40 space-y-3 text-lg text-muted"
-          >
-            {[
-              "Corporate meetings and planning sessions",
-              "Training courses and workshops",
-              "Community gatherings",
-              "Meals for the whole group from our kitchen, including platters for 8 to 10",
-              "Rooms for delegates who stay over",
-            ].map((item) => (
-              <li key={item} className="flex gap-3">
-                <span
-                  aria-hidden="true"
-                  className="mt-2.5 size-2.5 shrink-0 rotate-45 bg-gold"
-                />
-                {item}
-              </li>
-            ))}
-          </ul>
-          <p className="mt-6 text-sm text-muted">
-            Ask us about equipment such as a projector or sound system.
-          </p>
-        </Reveal>
+        <h2
+          id="photos-title"
+          className="font-sans text-3xl font-extrabold tracking-tight text-brown-deep"
+        >
+          Have a look around
+        </h2>
+        <div className="mt-6">
+          <PhotoStrip photos={photos} label="Photos of the venue" />
+        </div>
       </section>
 
-      <PageSections sections={sections} className="pt-0 sm:pt-0" />
+      <section id="included" className="scroll-mt-32 bg-brown-deep text-white">
+        <div className="mx-auto max-w-6xl px-5 py-16">
+          <h2 className="font-sans text-3xl font-extrabold tracking-tight text-white">
+            What you can plan here
+          </h2>
+          <dl className="mt-8 grid gap-x-10 border-t border-white/20 md:grid-cols-2">
+            {offer.map(([term, detail]) => (
+              <div key={term} className="border-b border-white/20 py-5">
+                <dt className="text-lg font-bold text-gold-light">{term}</dt>
+                <dd className="mt-1 text-white/80">{detail}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-6 text-white/70">
+            Need a projector or a sound system? Ask us in your enquiry and we
+            will tell you what we have.
+          </p>
+        </div>
+      </section>
 
-      <div className="mx-auto mb-16 max-w-3xl px-5">
-        <NorthNote
-          note={{
-            title: "A place to gather",
-            body: "For centuries the Ombalantu baobab next door has been a place of refuge, worship and communication. A few steps away, our hall keeps that spirit of people coming together.",
-          }}
-        />
-      </div>
+      <PageSections sections={sections} />
 
       <section
         id="enquire"

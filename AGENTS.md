@@ -5,7 +5,7 @@ Read this before making changes.
 
 ## Project
 
-Public website for Epikaizo Guesthouse. Guests can browse rooms, request a
+Public website for Epikaizo Guest House. Guests can browse rooms, request a
 room booking, view the restaurant menu, order food (room service or
 collection, open to anyone) and reserve a table with optional pre-ordered food.
 
@@ -86,7 +86,8 @@ src/
   unless the task asks. Design tokens live in `src/app/globals.css`; shared
   button and field classes in `src/components/ui.ts`.
 - **Text:** plain, friendly English. Short labels ("Request this room", not
-  "Initiate reservation"). Placeholder copy stays obviously placeholder.
+  "Initiate reservation"). Never state a fact about the
+  guest house or its history that the client hasn't given us.
 - **Accessibility:** real `<label>`s on form fields, `<button>` for actions,
   `<Link>` for navigation, alt text on images.
 - **Imports:** use the `@/` alias (`@/lib/api`), not long relative paths.
@@ -104,8 +105,9 @@ src/
 - Colours: brand brown `#3E160C`, gold `#B9942C`, white, plus the tints in
   `globals.css` (`sand`, `gold-light`, `brown-deep`...). Nothing else.
 - Fonts: Rozha One for headings (`font-display`), Karla for text.
-- Motifs: woven bands and basket rings (`components/Patterns.tsx`),
-  baobab/palm/homestead silhouettes (`components/Landscape.tsx`).
+- Motifs: woven bands and basket rings (`components/Patterns.tsx`), pen
+  sketches (`components/Doodles.tsx`). No baobab: it stands next door, not on
+  the premises. "Guest House" is always two words.
 - Interactivity lives in presentation (hero sky, story cross, bunker plan),
   never in the forms. Forms stay short, one column on phones, big targets.
 - Every animation must stop under `prefers-reduced-motion`.

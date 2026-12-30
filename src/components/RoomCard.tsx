@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Photo } from "@/components/Photo";
+import { RoomPicture } from "@/components/RoomPicture";
 import { AmenityIcon } from "@/components/RoomVisuals";
 import { formatMoneyShort, fromPrice, paragraphs } from "@/lib/format";
 import type { Room } from "@/lib/types";
@@ -9,9 +9,8 @@ export function RoomCard({ room }: { room: Room }) {
   const intro = paragraphs(room.description)[0] ?? "";
   return (
     <article className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-line bg-white shadow-[0_1px_0_#e6dac6] transition-shadow duration-300 hover:shadow-xl">
-      <Photo
-        photo={room.photos[0]}
-        label={room.name}
+      <RoomPicture
+        room={room}
         className="aspect-[4/3] transition-transform duration-500 group-hover:scale-[1.02]"
       />
       <div className="flex flex-1 flex-col p-6">
@@ -23,6 +22,10 @@ export function RoomCard({ room }: { room: Room }) {
             {room.name}
           </Link>
         </h3>
+        <p className="mt-1 text-sm font-bold text-gold-deep">
+          {room.totalUnits} {room.totalUnits === 1 ? "room" : "rooms"} · sleeps
+          up to {room.maxGuests}
+        </p>
         <p className="mt-2 line-clamp-3 text-muted">{intro}</p>
         <ul className="mt-4 flex flex-wrap gap-2" aria-label="Some amenities">
           {room.amenities.slice(0, 4).map((a) => (

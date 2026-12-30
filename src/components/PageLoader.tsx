@@ -1,4 +1,4 @@
-import { Baobab } from "@/components/Landscape";
+import Image from "next/image";
 import { BasketMotif } from "@/components/Patterns";
 
 // What guests see while a page is on its way (the API can take a while to
@@ -127,7 +127,13 @@ function Scene({ scene }: { scene: LoaderScene }) {
     case "story":
       return (
         <div className="w-52 origin-bottom animate-sway">
-          <Baobab className="w-full" />
+          <Image
+            src="/logo.png"
+            alt=""
+            width={855}
+            height={292}
+            className="h-auto w-full"
+          />
         </div>
       );
     case "contact":

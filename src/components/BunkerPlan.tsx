@@ -1,9 +1,24 @@
 "use client";
 
 import { useState } from "react";
-import { bunkerParts } from "@/content/site";
+import { storyChapters } from "@/content/site";
 
-// An illustrated, tappable plan of the cross-shaped bunker. Not to scale.
+// An illustrated, tappable plan of the cross-shaped bunker, from the client's
+// sketch. Not to scale. The rooms come first: they are what guests can book.
+const armOf = {
+  dining: "north",
+  lounge: "east",
+  rooms: "south",
+  museum: "west",
+} as const;
+const bunkerParts = ["rooms", "museum", "lounge", "dining"].map((key) => {
+  const chapter = storyChapters.find((c) => c.id === key)!;
+  return {
+    id: armOf[key as keyof typeof armOf],
+    label: chapter.label,
+    body: chapter.body,
+  };
+});
 const arms = {
   north: "M140 10 H260 V140 H140 Z",
   east: "M260 140 H390 V260 H260 Z",
@@ -20,7 +35,7 @@ const labelPos = {
 
 export function BunkerPlan() {
   const [active, setActive] =
-    useState<(typeof bunkerParts)[number]["id"]>("north");
+    useState<(typeof bunkerParts)[number]["id"]>("south");
   const part = bunkerParts.find((p) => p.id === active) ?? bunkerParts[0];
 
   return (

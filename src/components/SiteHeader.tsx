@@ -4,11 +4,12 @@ import { GreetingBar } from "@/components/GreetingBar";
 import { MainNav } from "@/components/MainNav";
 import { WovenBand } from "@/components/Patterns";
 import { site } from "@/content/site";
+import type { PublicSettings } from "@/lib/types";
 
-export function SiteHeader({ phone }: { phone: string }) {
+export function SiteHeader({ settings }: { settings: PublicSettings }) {
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
-      <GreetingBar phone={phone} />
+      <GreetingBar settings={settings} />
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3">
         <Link
           href="/"

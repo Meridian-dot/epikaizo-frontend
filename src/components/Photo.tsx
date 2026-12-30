@@ -32,7 +32,7 @@ export function Photo({
   return (
     <div
       role="img"
-      aria-label={`Photo coming soon: ${label}`}
+      aria-label={label}
       className={`relative flex items-end overflow-hidden bg-sand-deep ${className}`}
     >
       <BasketMotif
@@ -40,7 +40,7 @@ export function Photo({
         colour="#8a6c1c"
       />
       <span className="relative m-3 rounded-full bg-white/85 px-3 py-1 text-xs font-bold text-brown">
-        Photo coming soon · {label}
+        {label}
       </span>
     </div>
   );

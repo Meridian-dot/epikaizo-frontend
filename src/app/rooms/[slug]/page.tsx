@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BasketMotif, WovenBand } from "@/components/Patterns";
 import { Photo } from "@/components/Photo";
+import { RoomPicture } from "@/components/RoomPicture";
 import { AmenityIcon } from "@/components/RoomVisuals";
 import { SetupPicker } from "@/components/SetupPicker";
 import { eyebrow } from "@/components/ui";
@@ -36,7 +37,6 @@ export default async function RoomPage(props: PageProps<"/rooms/[slug]">) {
   if (!room || !room.isActive) notFound();
 
   const photos = [...room.photos].sort((a, b) => a.sortOrder - b.sortOrder);
-  const gallery = [0, 1, 2].map((i) => photos[i] ?? null);
 
   return (
     <>
@@ -64,24 +64,29 @@ export default async function RoomPage(props: PageProps<"/rooms/[slug]">) {
       </section>
 
       <div className="mx-auto max-w-6xl px-5 py-10">
-        <div className="grid gap-3 sm:grid-cols-3 sm:grid-rows-2">
-          <Photo
-            photo={gallery[0]}
-            label={room.name}
-            className="aspect-[4/3] rounded-3xl sm:col-span-2 sm:row-span-2 sm:aspect-auto sm:min-h-[26rem]"
-            sizes="(min-width: 640px) 66vw, 100vw"
+        {photos.length < 2 ? (
+          <RoomPicture
+            room={room}
+            className="aspect-[4/3] rounded-3xl sm:aspect-[21/9]"
+            sizes="(min-width: 1152px) 1152px, 100vw"
           />
-          <Photo
-            photo={gallery[1]}
-            label="Inside the room"
-            className="hidden aspect-[4/3] rounded-3xl sm:block"
-          />
-          <Photo
-            photo={gallery[2]}
-            label="Bathroom"
-            className="hidden aspect-[4/3] rounded-3xl sm:block"
-          />
-        </div>
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-3 sm:grid-rows-2">
+            {photos.slice(0, 3).map((photo, i) => (
+              <Photo
+                key={photo.id}
+                photo={photo}
+                label={photo.alt || room.name}
+                className={
+                  i === 0
+                    ? "aspect-[4/3] rounded-3xl sm:col-span-2 sm:row-span-2 sm:aspect-auto sm:min-h-[26rem]"
+                    : `aspect-[4/3] rounded-3xl ${photos.length === 2 ? "sm:row-span-2 sm:aspect-auto" : ""}`
+                }
+                sizes="(min-width: 640px) 66vw, 100vw"
+              />
+            ))}
+          </div>
+        )}
 
         <div className="mt-12 grid gap-12 lg:grid-cols-[1.2fr_1fr]">
           <div>

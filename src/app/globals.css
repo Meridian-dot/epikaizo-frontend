@@ -34,6 +34,18 @@
   --animate-slice-hint: slice-hint 0.9s ease-in-out both;
   --animate-slice-lift: slice-lift 0.28s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 
+  --animate-spotlight: spotlight 2.4s ease-out both;
+
+  @keyframes spotlight {
+    0%,
+    45% {
+      background: #b9942c;
+      color: #2a0e07;
+    }
+    100% {
+      background: transparent;
+    }
+  }
   @keyframes twinkle {
     from {
       opacity: 0.2;
@@ -199,5 +211,31 @@
   .js .reveal {
     opacity: 1;
     transform: none;
+  }
+}
+
+/* Printing a booking confirmation: only the confirmation itself, in black on white. */
+@media print {
+  body:has([data-print-area]) {
+    height: 100vh;
+    min-height: 0;
+    overflow: hidden;
+  }
+  body:has([data-print-area]) * {
+    visibility: hidden;
+  }
+  body:has([data-print-area]) [data-print-area],
+  body:has([data-print-area]) [data-print-area] * {
+    visibility: visible;
+    color: #000 !important;
+    background: none !important;
+    animation: none !important;
+  }
+  [data-print-area] {
+    position: fixed !important;
+    inset: 0;
+  }
+  [data-print-area] svg {
+    display: none;
   }
 }

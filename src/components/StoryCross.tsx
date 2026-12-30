@@ -6,8 +6,8 @@ import { BasketMotif } from "@/components/Patterns";
 import { btn } from "@/components/ui";
 import type { StoryChapter } from "@/content/site";
 
-// The four stories of Epikaizo laid out as the four arms of the
-// cross-shaped bunker the guesthouse stands on. Tap an arm to read its story.
+// The four parts of the cross-shaped bunker, laid out as they really are.
+// Tap an arm to read about it.
 
 const armPosition = [
   "col-start-2 row-start-1", // top
@@ -17,14 +17,14 @@ const armPosition = [
 ];
 
 export function StoryCross({ chapters }: { chapters: StoryChapter[] }) {
-  const [active, setActive] = useState(0);
+  const [active, setActive] = useState(2);
   const chapter = chapters[active];
 
   return (
     <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,26rem)_1fr] lg:gap-16">
       <div
         role="group"
-        aria-label="Choose a story"
+        aria-label="Choose a part of the bunker"
         className="mx-auto grid w-full max-w-[22rem] grid-cols-3 grid-rows-3 gap-2 sm:max-w-[26rem]"
       >
         {chapters.map((c, i) => {
@@ -41,12 +41,7 @@ export function StoryCross({ chapters }: { chapters: StoryChapter[] }) {
                   : "border-line bg-sand text-brown hover:border-gold hover:bg-sand-deep"
               }`}
             >
-              <span
-                className={`font-display text-3xl sm:text-4xl ${isActive ? "text-gold-light" : "text-gold-deep"}`}
-              >
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <span className="mt-1 text-xs leading-tight font-bold sm:text-sm">
+              <span className="font-display text-lg leading-tight sm:text-xl">
                 {c.label}
               </span>
             </button>
@@ -66,7 +61,7 @@ export function StoryCross({ chapters }: { chapters: StoryChapter[] }) {
 
       <div aria-live="polite" className="min-h-[16rem]">
         <p className="text-sm font-bold tracking-[0.2em] text-gold-deep uppercase">
-          Story {active + 1} of {chapters.length} · {chapter.label}
+          Inside the bunker · {chapter.label}
         </p>
         <h3 key={chapter.id} className="mt-3 animate-rise text-4xl sm:text-5xl">
           {chapter.title}
@@ -86,7 +81,7 @@ export function StoryCross({ chapters }: { chapters: StoryChapter[] }) {
             onClick={() => setActive((active + 1) % chapters.length)}
             className={btn.link}
           >
-            Next story
+            Next part
           </button>
         </div>
       </div>

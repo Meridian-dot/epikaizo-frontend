@@ -1,17 +1,24 @@
 import Link from "next/link";
-import { Baobab } from "@/components/Landscape";
 import { WovenBand } from "@/components/Patterns";
 import { newTab } from "@/components/ui";
 import { footerNav, site } from "@/content/site";
 import { formatTime } from "@/lib/format";
 import type { PublicSettings } from "@/lib/types";
 
+// Decoration only, so screen readers skip it.
+function Emoji({ children }: { children: string }) {
+  return (
+    <span aria-hidden="true" className="mr-1 inline-block">
+      {children}
+    </span>
+  );
+}
+
 export function SiteFooter({ settings }: { settings: PublicSettings }) {
   const r = settings.restaurant;
   return (
     <footer className="relative mt-auto overflow-hidden bg-brown-deep text-white/85">
       <WovenBand />
-      <Baobab className="pointer-events-none absolute -right-20 bottom-0 w-[28rem] opacity-[0.18] [&_path]:stroke-gold [&_path[fill]]:fill-gold" />
       <div className="relative mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1.25fr_1fr]">
         <div>
           <p className="font-display text-3xl text-white">{site.name}</p>
@@ -25,14 +32,15 @@ export function SiteFooter({ settings }: { settings: PublicSettings }) {
 
         <div>
           <h2 className="font-display text-xl text-gold-light">Visit</h2>
-          <p className="mt-3">{settings.address}</p>
-          <p className="mt-1 text-white/70">Beside the Ombalantu Baobab Tree</p>
+          <p className="mt-3">
+            <Emoji>📍</Emoji> {settings.address}
+          </p>
           <a
             href={settings.mapsUrl}
             {...newTab}
             className="mt-3 inline-block font-bold text-gold-light underline underline-offset-4 hover:text-white"
           >
-            Open in Google Maps
+            <Emoji>🗺️</Emoji> Open in Google Maps
           </a>
         </div>
 
@@ -44,7 +52,7 @@ export function SiteFooter({ settings }: { settings: PublicSettings }) {
                 href={`tel:${settings.phone.replace(/\s/g, "")}`}
                 className="hover:text-white"
               >
-                {settings.phone}
+                <Emoji>📞</Emoji> {settings.phone}
               </a>
             </li>
             <li>
@@ -53,7 +61,7 @@ export function SiteFooter({ settings }: { settings: PublicSettings }) {
                 {...newTab}
                 className="hover:text-white"
               >
-                WhatsApp us
+                <Emoji>💬</Emoji> WhatsApp us
               </a>
             </li>
             <li>
@@ -61,7 +69,7 @@ export function SiteFooter({ settings }: { settings: PublicSettings }) {
                 href={`mailto:${settings.email}`}
                 className="text-[0.95rem] [overflow-wrap:anywhere] hover:text-white"
               >
-                {settings.email}
+                <Emoji>✉️</Emoji> {settings.email}
               </a>
             </li>
             <li>
@@ -70,7 +78,7 @@ export function SiteFooter({ settings }: { settings: PublicSettings }) {
                 {...newTab}
                 className="hover:text-white"
               >
-                Instagram
+                <Emoji>📸</Emoji> Instagram
               </a>
             </li>
           </ul>
@@ -115,6 +123,12 @@ export function SiteFooter({ settings }: { settings: PublicSettings }) {
           </nav>
           <p className="text-white/60">{site.place}</p>
         </div>
+        <p className="mx-auto max-w-6xl px-5 pb-6 text-sm text-white/60">
+          Designed and built by{" "}
+          <span className="font-display text-base text-white/85">
+            Meridian<span className="text-gold">.</span>
+          </span>
+        </p>
       </div>
     </footer>
   );

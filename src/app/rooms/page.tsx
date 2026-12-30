@@ -3,10 +3,13 @@ import Link from "next/link";
 import { CallUsNotice } from "@/components/CallUsNotice";
 import { RoomsOpener } from "@/components/openers/RoomsOpener";
 import { PageSections } from "@/components/PageSections";
-import { BeadRow } from "@/components/Patterns";
+import { Photo } from "@/components/Photo";
+import { PopularSetups } from "@/components/PopularSetups";
 import { Reveal } from "@/components/Reveal";
 import { RoomCard } from "@/components/RoomCard";
-import { btn, eyebrow } from "@/components/ui";
+import { btn } from "@/components/ui";
+import { sitePhotos } from "@/content/photos";
+import { bunkerStory } from "@/content/site";
 import { getPageContent, getRooms, getSettings } from "@/lib/api";
 import { splitPageContent } from "@/lib/content";
 import { formatMoneyShort, formatTime } from "@/lib/format";
@@ -40,15 +43,20 @@ export default async function RoomsPage() {
       <PageSections sections={sections} className="pb-0 sm:pb-0" />
 
       <section
-        aria-label="Our rooms"
+        aria-labelledby="types-title"
         className="mx-auto max-w-6xl px-5 py-16 sm:py-20"
       >
+        <h2 id="types-title" className="text-4xl sm:text-5xl">
+          Three types of room
+        </h2>
         {rooms.length === 0 ? (
-          <CallUsNotice what="our rooms" settings={settings} />
+          <div className="mt-8">
+            <CallUsNotice what="our rooms" settings={settings} />
+          </div>
         ) : (
-          <ul className="grid gap-6 sm:grid-cols-2">
+          <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {rooms.map((room, i) => (
-              <Reveal as="li" key={room.id} delay={(i % 2) * 100}>
+              <Reveal as="li" key={room.id} delay={(i % 3) * 100}>
                 <RoomCard room={room} />
               </Reveal>
             ))}
@@ -56,25 +64,61 @@ export default async function RoomsPage() {
         )}
       </section>
 
-      <section className="bg-sand">
-        <div className="mx-auto grid max-w-6xl gap-10 px-5 py-16 sm:py-20 md:grid-cols-2">
-          <Reveal>
-            <p className={eyebrow}>A stay unlike any other</p>
-            <h2 className="mt-3 text-4xl">Sleep inside a piece of history</h2>
-            <BeadRow className="mt-5" />
-            <p className="mt-5 text-lg text-muted">
-              Some of our compact rooms are set within the foundations of the
-              original cross-shaped bunker the guesthouse was built on. The
-              bunker also has a shared sitting room with air conditioning and a
-              television.
+      {rooms.length > 0 && (
+        <section
+          aria-labelledby="setups-title"
+          className="border-t border-line bg-white"
+        >
+          <div className="mx-auto max-w-6xl px-5 py-16 sm:py-20">
+            <h2 id="setups-title" className="text-4xl sm:text-5xl">
+              How we can make up the beds
+            </h2>
+            <p className="mt-4 max-w-2xl text-lg text-muted">
+              Most requested first. Pick one and we have the room ready when you
+              arrive.
             </p>
-            <Link
-              href="/about#bunker"
-              className={`${btn.link} mt-6 inline-block`}
-            >
-              Read the bunker&apos;s story
-            </Link>
+            <PopularSetups rooms={rooms} />
+          </div>
+        </section>
+      )}
+
+      <section
+        id="bunker"
+        aria-labelledby="bunker-title"
+        className="scroll-mt-32 bg-brown text-white"
+      >
+        <div className="mx-auto grid max-w-6xl gap-10 px-5 py-16 sm:py-24 md:grid-cols-2 md:items-center">
+          <Reveal>
+            <Photo
+              photo={sitePhotos.bunker}
+              label="Inside the bunker"
+              className="aspect-[4/3] rounded-[2rem]"
+              sizes="(min-width: 768px) 50vw, 100vw"
+            />
           </Reveal>
+          <Reveal delay={120}>
+            <h2 id="bunker-title" className="text-4xl text-white sm:text-5xl">
+              The story of the bunker
+            </h2>
+            <div className="mt-5 space-y-4 text-lg text-white/85">
+              {bunkerStory.map((p) => (
+                <p key={p}>{p}</p>
+              ))}
+            </div>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href="/rooms/compact-bunker" className={btn.gold}>
+                Sleep in the bunker
+              </Link>
+              <Link href="/about#bunker" className={btn.outlineLight}>
+                Look around inside
+              </Link>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      <section className="bg-sand">
+        <div className="mx-auto max-w-3xl px-5 py-16 sm:py-20">
           <Reveal delay={120}>
             <h2 className="text-3xl">Good to know</h2>
             <dl className="mt-5 divide-y divide-line rounded-2xl border border-line bg-white">

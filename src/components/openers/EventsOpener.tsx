@@ -1,5 +1,4 @@
 import Image from "next/image";
-import Link from "next/link";
 import { newTab } from "@/components/ui";
 import { paragraphs } from "@/lib/format";
 import type { Photo } from "@/lib/types";
@@ -13,6 +12,8 @@ export function EventsOpener({
   title,
   intro,
   capacity,
+  areaM2,
+  roomCount,
   photo,
   phone,
   whatsapp,
@@ -20,12 +21,14 @@ export function EventsOpener({
   title: string;
   intro: string;
   capacity: number;
+  areaM2: number | null;
+  roomCount: number;
   photo: Photo;
   phone: string;
   whatsapp: string;
 }) {
   const links = [
-    { href: "#hall", label: "The hall" },
+    { href: "#photos", label: "Photos" },
     { href: "#included", label: "What we offer" },
     { href: "#enquire", label: "Send an enquiry" },
   ];
@@ -62,19 +65,34 @@ export function EventsOpener({
         >
           {title}
         </h1>
-        <p className="mt-4 inline-flex items-center gap-3 rounded-full border border-line px-4 py-1.5 text-xs font-bold tracking-[0.2em] text-muted uppercase">
-          <span className="text-brown">1 venue</span>
-          <span aria-hidden="true" className="h-3 w-px bg-line" />
-          Meetings, trainings and workshops in Outapi
-        </p>
 
         <div className="mt-10 grid gap-10 md:grid-cols-2 md:items-end">
           <div className="animate-rise [animation-delay:120ms]">
-            <p className="text-sm text-muted">Room for</p>
-            <p className="font-sans text-4xl font-extrabold text-brown-deep">
-              about {capacity}{" "}
-              <span className="text-lg font-bold text-muted">people</span>
-            </p>
+            <dl className="flex flex-wrap gap-x-10 gap-y-4">
+              <div>
+                <dt className="text-sm text-muted">Seats about</dt>
+                <dd className="font-sans text-4xl font-extrabold text-brown-deep">
+                  {capacity}{" "}
+                  <span className="text-lg font-bold text-muted">people</span>
+                </dd>
+              </div>
+              {areaM2 && (
+                <div>
+                  <dt className="text-sm text-muted">Hall size</dt>
+                  <dd className="font-sans text-4xl font-extrabold text-brown-deep">
+                    {areaM2}{" "}
+                    <span className="text-lg font-bold text-muted">m²</span>
+                  </dd>
+                </div>
+              )}
+              <div>
+                <dt className="text-sm text-muted">To stay over</dt>
+                <dd className="font-sans text-4xl font-extrabold text-brown-deep">
+                  {roomCount}{" "}
+                  <span className="text-lg font-bold text-muted">rooms</span>
+                </dd>
+              </div>
+            </dl>
             <div className="mt-6 flex flex-wrap gap-3">
               <a
                 href="#enquire"
@@ -114,15 +132,6 @@ export function EventsOpener({
             className="object-cover object-[50%_60%]"
           />
         </div>
-      </div>
-
-      <div className="mt-10 border-y border-line bg-sand">
-        <p className="mx-auto max-w-6xl px-5 py-3 text-sm text-muted">
-          <Link href="/" className="hover:text-brown hover:underline">
-            Home
-          </Link>{" "}
-          · <span className="font-bold text-brown">Meetings & Events</span>
-        </p>
       </div>
     </section>
   );

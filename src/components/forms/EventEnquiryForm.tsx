@@ -3,9 +3,11 @@
 import { useState, useTransition } from "react";
 import {
   Confirmation,
+  ConsentLine,
   ContactFields,
   Field,
   FormError,
+  readContact,
 } from "@/components/forms/FormBits";
 import { btn, field } from "@/components/ui";
 import { submitEventEnquiry } from "@/lib/actions";
@@ -15,10 +17,7 @@ import type { RequestReceived } from "@/lib/types";
 export function EventEnquiryForm() {
   const today = outapiNow().date;
   const [form, setForm] = useState({
-    name: "",
     organisation: "",
-    email: "",
-    phone: "",
     date: "",
     people: "",
     message: "",
@@ -29,16 +28,17 @@ export function EventEnquiryForm() {
   const set = (k: keyof typeof form, v: string) =>
     setForm((f) => ({ ...f, [k]: v }));
 
-  const onSubmit = (e: React.FormEvent) => {
+  const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const sent = readContact(e.currentTarget);
     setError(null);
     startTransition(async () => {
       const people = Number.parseInt(form.people, 10);
       const result = await submitEventEnquiry({
-        guestName: form.name.trim(),
+        guestName: sent.name,
         organisation: form.organisation.trim(),
-        email: form.email.trim(),
-        phone: form.phone.trim(),
+        email: sent.email,
+        phone: sent.phone,
         date: form.date || null,
         people: Number.isFinite(people) ? people : null,
         message: form.message.trim(),
@@ -58,12 +58,7 @@ export function EventEnquiryForm() {
 
   return (
     <form onSubmit={onSubmit} className="space-y-5">
-      <ContactFields
-        name={form.name}
-        phone={form.phone}
-        email={form.email}
-        onChange={(k, v) => set(k, v)}
-      />
+      <ContactFields />
       <div className="grid gap-5 sm:grid-cols-3">
         <Field label="Organisation (optional)">
           {(id) => (
@@ -121,6 +116,7 @@ export function EventEnquiryForm() {
         )}
       </Field>
       <FormError message={error} />
+      <ConsentLine />
       <button type="submit" disabled={pending} className={btn.brown}>
         {pending ? "Sending…" : "Send enquiry"}
       </button>

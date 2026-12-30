@@ -6,8 +6,8 @@ import { Kicker } from "@/components/openers/Editorial";
 const steps = [
   ["Pick your dishes", "Choose from today's menu below."],
   [
-    "Collection or room service",
-    "Collect it yourself, or have it brought to your room.",
+    "Collect, room service or a table",
+    "Fetch it, have it brought to your room, or reserve a table.",
   ],
   ["Pay when you get it", "No payment online. We confirm your order first."],
 ];

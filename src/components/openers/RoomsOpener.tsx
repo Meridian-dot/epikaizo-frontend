@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Intro, Kicker, NorthNote } from "@/components/openers/Editorial";
+import { Intro, NorthNote } from "@/components/openers/Editorial";
 import { formatMoneyShort, fromPrice } from "@/lib/format";
 import type { Room } from "@/lib/types";
 
@@ -29,8 +29,7 @@ export function RoomsOpener({
     <section className="relative overflow-hidden border-b border-line bg-white">
       <div className="mx-auto grid max-w-6xl gap-12 px-5 pt-12 pb-16 sm:pt-16 lg:grid-cols-[1.1fr_1fr] lg:items-center">
         <div>
-          <Kicker index="01">Accommodation</Kicker>
-          <h1 className="mt-5 animate-rise text-5xl sm:text-7xl">{title}</h1>
+          <h1 className="animate-rise text-5xl sm:text-7xl">{title}</h1>
           <Intro
             body={intro}
             className="mt-6 max-w-xl animate-rise text-muted [animation-delay:120ms]"
@@ -45,7 +44,7 @@ export function RoomsOpener({
               aria-hidden="true"
               className="mx-4 h-2 rounded-full bg-gradient-to-r from-gold-deep via-gold to-gold-deep"
             />
-            <ul className="grid grid-cols-2 gap-x-4 gap-y-6 px-2 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
+            <ul className="grid grid-cols-1 gap-x-4 gap-y-6 px-2 min-[420px]:grid-cols-3">
               {tags.map((room, i) => {
                 const price = fromPrice(room.setups);
                 return (
@@ -60,16 +59,17 @@ export function RoomsOpener({
                     />
                     <Link
                       href={`/rooms/${room.slug}`}
-                      className={`group relative flex min-h-48 w-full origin-top flex-col items-center rounded-t-[3rem] rounded-b-[2rem] px-3 pt-5 pb-5 text-center shadow-lg transition-[rotate,translate,box-shadow] duration-300 hover:translate-y-1 hover:rotate-0 hover:shadow-2xl focus-visible:rotate-0 ${tagStyles[i % tagStyles.length]}`}
+                      className={`group relative flex min-h-36 w-full origin-top flex-col items-center rounded-t-[3rem] rounded-b-[2rem] px-3 pt-5 pb-5 text-center shadow-lg transition-[rotate,translate,box-shadow] duration-300 hover:translate-y-1 hover:rotate-0 hover:shadow-2xl focus-visible:rotate-0 min-[420px]:min-h-60 ${tagStyles[i % tagStyles.length]}`}
                     >
                       <span
                         aria-hidden="true"
                         className="size-4 rounded-full border-2 border-current opacity-70"
                       />
                       <span className="mt-3 text-xs font-bold tracking-[0.2em] uppercase opacity-80">
-                        Room {String(i + 1).padStart(2, "0")}
+                        {room.totalUnits}{" "}
+                        {room.totalUnits === 1 ? "room" : "rooms"}
                       </span>
-                      <span className="mt-2 font-display text-xl leading-tight">
+                      <span className="mt-2 font-display text-2xl leading-tight">
                         {room.name}
                       </span>
                       {price !== null && (

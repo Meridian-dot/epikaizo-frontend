@@ -95,20 +95,16 @@ export function FormError({ message }: { message: string | null }) {
   );
 }
 
+/**
+ * Name, phone and email. The boxes keep their own text (defaultValue, no
+ * React state) on purpose: with React state, a value filled in by the browser
+ * was wiped as soon as the guest typed anywhere else. Read them on submit with
+ * readContact().
+ */
 export function ContactFields({
-  name,
-  phone,
-  email,
-  onChange,
   emailRequired = true,
-  showEmail = true,
 }: {
-  name: string;
-  phone: string;
-  email?: string;
-  onChange: (field: "name" | "phone" | "email", value: string) => void;
   emailRequired?: boolean;
-  showEmail?: boolean;
 }) {
   return (
     <div className="grid gap-5 sm:grid-cols-2">
@@ -117,10 +113,10 @@ export function ContactFields({
           <input
             id={id}
             className={field.input}
+            name="name"
             autoComplete="name"
             required
-            value={name}
-            onChange={(e) => onChange("name", e.target.value)}
+            defaultValue=""
           />
         )}
       </Field>
@@ -131,35 +127,69 @@ export function ContactFields({
             aria-describedby={hint}
             className={field.input}
             type="tel"
+            name="tel"
             autoComplete="tel"
             inputMode="tel"
             placeholder="+264 81 ..."
             required
-            value={phone}
-            onChange={(e) => onChange("phone", e.target.value)}
+            defaultValue=""
           />
         )}
       </Field>
-      {showEmail && (
-        <Field
-          label={emailRequired ? "Email" : "Email (optional)"}
-          hint="We send your confirmation here."
-        >
-          {(id, hint) => (
-            <input
-              id={id}
-              aria-describedby={hint}
-              className={field.input}
-              type="email"
-              autoComplete="email"
-              required={emailRequired}
-              value={email ?? ""}
-              onChange={(e) => onChange("email", e.target.value)}
-            />
-          )}
-        </Field>
-      )}
+      <Field
+        label={emailRequired ? "Email" : "Email (optional)"}
+        hint={
+          emailRequired
+            ? "We use it to answer your request."
+            : "If you would like updates by email."
+        }
+      >
+        {(id, hint) => (
+          <input
+            id={id}
+            aria-describedby={hint}
+            className={field.input}
+            type="email"
+            name="email"
+            autoComplete="email"
+            inputMode="email"
+            autoCapitalize="none"
+            spellCheck={false}
+            required={emailRequired}
+            defaultValue=""
+          />
+        )}
+      </Field>
     </div>
+  );
+}
+
+/**
+ * What the contact fields really hold when the form is sent. Some browsers
+ * and password managers fill a field without telling the page, so the boxes
+ * themselves are read, not only what was typed.
+ */
+export function readContact(form: HTMLFormElement) {
+  const data = new FormData(form);
+  const get = (key: string) => String(data.get(key) ?? "").trim();
+  return { name: get("name"), phone: get("tel"), email: get("email") };
+}
+
+/** Under every form: what sending it means for the guest's details. */
+export function ConsentLine({ light = false }: { light?: boolean }) {
+  const link = `font-bold underline underline-offset-2 ${light ? "text-white" : "text-brown"}`;
+  return (
+    <p className={`text-sm ${light ? "text-white/75" : "text-muted"}`}>
+      By sending this you agree to our{" "}
+      <Link href="/terms" target="_blank" className={link}>
+        booking terms
+      </Link>{" "}
+      and to us using your details to deal with your request, as our{" "}
+      <Link href="/privacy" target="_blank" className={link}>
+        privacy policy
+      </Link>{" "}
+      explains.
+    </p>
   );
 }
 
@@ -175,6 +205,7 @@ export function Confirmation({
   return (
     <div
       role="status"
+      data-print-area
       className="relative animate-rise overflow-hidden rounded-[2rem] bg-brown px-6 py-12 text-center text-white sm:px-12"
     >
       <BasketMotif
@@ -193,9 +224,18 @@ export function Confirmation({
       <div className="relative mx-auto mt-6 max-w-lg space-y-2 text-white/85">
         {children}
       </div>
-      <Link href="/" className={`${btn.gold} relative mt-8`}>
-        Back to the home page
-      </Link>
+      <div className="relative mt-8 flex flex-wrap justify-center gap-3 print:hidden">
+        <button
+          type="button"
+          onClick={() => window.print()}
+          className="inline-flex min-h-12 items-center justify-center rounded-full border-2 border-white/40 px-6 py-3 font-bold text-white transition-colors hover:border-white"
+        >
+          Print this page
+        </button>
+        <Link href="/" className={btn.gold}>
+          Back to the home page
+        </Link>
+      </div>
     </div>
   );
 }
