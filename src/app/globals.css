@@ -34,6 +34,18 @@
   --animate-slice-hint: slice-hint 0.9s ease-in-out both;
   --animate-slice-lift: slice-lift 0.28s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 
+  --animate-spotlight: spotlight 2.4s ease-out both;
+
+  @keyframes spotlight {
+    0%,
+    45% {
+      background: #b9942c;
+      color: #2a0e07;
+    }
+    100% {
+      background: transparent;
+    }
+  }
   @keyframes twinkle {
     from {
       opacity: 0.2;

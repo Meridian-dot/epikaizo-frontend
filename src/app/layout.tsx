@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import { Karla, Rozha_One } from "next/font/google";
+import localFont from "next/font/local";
 import { Suspense, type ReactNode } from "react";
 import { PageLoader } from "@/components/PageLoader";
+import { SeasonStrip } from "@/components/SeasonStrip";
 import { ScrollToTop } from "@/components/ScrollToTop";
 import { VisitTracker } from "@/components/VisitTracker";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -10,15 +11,18 @@ import { site } from "@/content/site";
 import { getSettings } from "@/lib/api";
 import "./globals.css";
 
-const rozha = Rozha_One({
+// Both fonts are open source (SIL Open Font License) and served from our own
+// site, so no guest's browser contacts Google for them.
+const rozha = localFont({
+  src: "../fonts/rozha-one.woff2",
   weight: "400",
-  subsets: ["latin"],
   variable: "--font-rozha",
   display: "swap",
 });
 
-const karla = Karla({
-  subsets: ["latin"],
+const karla = localFont({
+  src: "../fonts/karla.woff2",
+  weight: "200 800",
   variable: "--font-karla",
   display: "swap",
 });
@@ -40,7 +44,8 @@ async function SiteFrame({ children }: { children: ReactNode }) {
     <>
       <ScrollToTop />
       <VisitTracker />
-      <SiteHeader phone={settings.phone} />
+      <SiteHeader settings={settings} />
+      <SeasonStrip />
       <main id="main" className="flex-1">
         {children}
       </main>
