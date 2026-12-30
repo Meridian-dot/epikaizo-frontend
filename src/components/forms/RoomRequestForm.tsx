@@ -4,22 +4,34 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import {
   Confirmation,
+  ConsentLine,
   ContactFields,
   Field,
   FormError,
+  readContact,
   Stepper,
 } from "@/components/forms/FormBits";
 import { BedDiagram } from "@/components/RoomVisuals";
 import { btn, field } from "@/components/ui";
-import { checkRoomAvailability, submitRoomBooking } from "@/lib/actions";
+import {
+  checkFreeRooms,
+  checkRoomAvailability,
+  submitRoomBooking,
+} from "@/lib/actions";
 import {
   addDays,
   formatDate,
   formatMoney,
   nightsBetween,
   outapiNow,
+  setupTitle,
 } from "@/lib/format";
-import type { PublicSettings, RequestReceived, Room } from "@/lib/types";
+import type {
+  FreeRooms,
+  PublicSettings,
+  RequestReceived,
+  Room,
+} from "@/lib/types";
 
 export function RoomRequestForm({
   rooms,
@@ -46,7 +58,6 @@ export function RoomRequestForm({
   const [checkOut, setCheckOut] = useState(addDays(today, 1));
   const [guests, setGuests] = useState(1);
   const [children, setChildren] = useState(0);
-  const [contact, setContact] = useState({ name: "", phone: "", email: "" });
   const [notes, setNotes] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [received, setReceived] = useState<RequestReceived | null>(null);
@@ -97,11 +108,41 @@ export function RoomRequestForm({
   const checking = Boolean(checkKey) && current === null;
   const fullNights = current?.fullNights ?? [];
 
+  // How many rooms of each type are free for the whole stay. Every room can be
+  // made up in any of its setups, so this is per type, not per setup.
+  const datesKey = nights > 0 ? `${checkIn}|${checkOut}` : "";
+  const [free, setFree] = useState<{ key: string; rooms: FreeRooms } | null>(
+    null,
+  );
+  useEffect(() => {
+    if (!datesKey) return;
+    let cancelled = false;
+    const [from, to] = datesKey.split("|");
+    checkFreeRooms(from, to)
+      .then((rooms) => {
+        if (!cancelled && rooms) setFree({ key: datesKey, rooms });
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [datesKey]);
+  const freeNow = free?.key === datesKey ? free.rooms : null;
+  const freeOf = (id: number) =>
+    freeNow?.rooms.find((r) => r.roomTypeId === id)?.available ?? null;
+
+  // Children sleep in the same beds, so they count towards what a setup holds.
+  const fitPeople = (max: number) => {
+    const adults = Math.min(guests, max);
+    setGuests(adults);
+    setChildren((c) => Math.min(c, max - adults));
+  };
+
   const chooseRoom = (id: number) => {
     setRoomId(id);
     const first = bookable(rooms.find((r) => r.id === id))[0];
     setSetupId(first?.id);
-    setGuests((g) => Math.min(g, first?.maxGuests ?? 1));
+    fitPeople(first?.maxGuests ?? 1);
   };
 
   const chooseCheckIn = (value: string) => {
@@ -110,9 +151,10 @@ export function RoomRequestForm({
       setCheckOut(addDays(value, 1));
   };
 
-  const onSubmit = (e: React.FormEvent) => {
+  const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!room || !setup) return;
+    const sent = readContact(e.currentTarget);
     setError(null);
     startTransition(async () => {
       const result = await submitRoomBooking({
@@ -122,9 +164,9 @@ export function RoomRequestForm({
         checkOut,
         guests: Math.min(guests, maxGuests),
         childrenUnder12: children,
-        guestName: contact.name.trim(),
-        email: contact.email.trim(),
-        phone: contact.phone.trim(),
+        guestName: sent.name,
+        email: sent.email,
+        phone: sent.phone,
         notes: notes.trim(),
       });
       if (result.ok) {
@@ -138,7 +180,7 @@ export function RoomRequestForm({
     return (
       <Confirmation received={received} title="Your room request is in">
         <p>
-          {room.name}, {setup.name.toLowerCase()}. {formatDate(checkIn)} to{" "}
+          {setupTitle(room.name, setup.name)}. {formatDate(checkIn)} to{" "}
           {formatDate(checkOut)} ({nights} {nights === 1 ? "night" : "nights"}).
         </p>
         <p>
@@ -172,6 +214,16 @@ export function RoomRequestForm({
                 <span className="block font-bold text-brown">{r.name}</span>
                 <span className="text-sm text-muted">
                   Sleeps up to {r.maxGuests}
+                  {freeOf(r.id) !== null && (
+                    <>
+                      {" · "}
+                      <span className="font-bold text-gold-deep">
+                        {freeOf(r.id) === 0
+                          ? "full on your dates"
+                          : `${freeOf(r.id)} free on your dates`}
+                      </span>
+                    </>
+                  )}
                 </span>
               </label>
             ))}
@@ -196,7 +248,7 @@ export function RoomRequestForm({
                     checked={s.id === setup?.id}
                     onChange={() => {
                       setSetupId(s.id);
-                      setGuests((g) => Math.min(g, s.maxGuests));
+                      fitPeople(s.maxGuests);
                     }}
                   />
                   <BedDiagram setupName={s.name} />
@@ -209,6 +261,24 @@ export function RoomRequestForm({
                 </label>
               ))}
             </div>
+            {room && setup && (
+              <p
+                aria-live="polite"
+                className="mt-4 rounded-2xl bg-sand px-4 py-3 text-brown"
+              >
+                You chose:{" "}
+                <span className="font-bold">
+                  {setupTitle(room.name, setup.name)}
+                </span>
+              </p>
+            )}
+            {freeNow && freeNow.total > 0 && (
+              <p className="mt-3 text-sm text-muted">
+                On your dates {freeNow.total}{" "}
+                {freeNow.total === 1 ? "room is" : "rooms are"} free, and{" "}
+                {freeNow.queen} of them can have a queen bed.
+              </p>
+            )}
           </fieldset>
         )}
 
@@ -275,7 +345,10 @@ export function RoomRequestForm({
                   value={Math.min(guests, maxGuests)}
                   min={1}
                   max={maxGuests}
-                  onChange={setGuests}
+                  onChange={(n) => {
+                    setGuests(n);
+                    setChildren((c) => Math.min(c, maxGuests - n));
+                  }}
                 />
               </div>
             </div>
@@ -283,13 +356,15 @@ export function RoomRequestForm({
               <p className={field.label}>
                 Children {settings.freeChildAgeMax} and under
               </p>
-              <p className={field.hint}>They stay free</p>
+              <p className={field.hint}>
+                Free of charge. This setup sleeps {maxGuests} in all.
+              </p>
               <div className="mt-2">
                 <Stepper
                   label={`Children ${settings.freeChildAgeMax} and under`}
                   value={children}
                   min={0}
-                  max={4}
+                  max={Math.max(0, maxGuests - guests)}
                   onChange={setChildren}
                 />
               </div>
@@ -302,12 +377,7 @@ export function RoomRequestForm({
             4. Your details
           </legend>
           <div className="mt-4 space-y-5">
-            <ContactFields
-              name={contact.name}
-              phone={contact.phone}
-              email={contact.email}
-              onChange={(k, v) => setContact((c) => ({ ...c, [k]: v }))}
-            />
+            <ContactFields />
             <Field
               label="Anything we should know? (optional)"
               hint="Arriving late, a special occasion, a question."
@@ -336,7 +406,7 @@ export function RoomRequestForm({
               <dd className="text-right font-bold text-white">{room?.name}</dd>
             </div>
             <div className="flex justify-between gap-4">
-              <dt>Setup</dt>
+              <dt>Beds</dt>
               <dd className="text-right font-bold text-white">{setup?.name}</dd>
             </div>
             <div className="flex justify-between gap-4">
@@ -374,7 +444,8 @@ export function RoomRequestForm({
           >
             {pending ? "Sending…" : "Send my request"}
           </button>
-          <p className="text-center text-sm text-muted">
+          <ConsentLine />
+          <p className="text-sm text-muted">
             This is a request, not a booking yet. We confirm by phone or email.
           </p>
         </div>

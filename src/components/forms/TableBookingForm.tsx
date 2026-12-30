@@ -1,11 +1,13 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import {
   Confirmation,
+  ConsentLine,
   ContactFields,
   Field,
   FormError,
+  readContact,
   Stepper,
 } from "@/components/forms/FormBits";
 import {
@@ -15,7 +17,7 @@ import {
   type Sides,
 } from "@/components/forms/ItemPicker";
 import { btn, field } from "@/components/ui";
-import { submitTableBooking } from "@/lib/actions";
+import { checkTableSlots, submitTableBooking } from "@/lib/actions";
 import {
   addDays,
   formatDate,
@@ -28,6 +30,7 @@ import type {
   MenuCategory,
   PublicSettings,
   RequestReceived,
+  TableSlot,
 } from "@/lib/types";
 
 function slotsFor(settings: PublicSettings) {
@@ -64,7 +67,6 @@ export function TableBookingForm({
   const [date, setDate] = useState(now.date);
   const [slot, setSlot] = useState<string | null>(null);
   const [party, setParty] = useState(2);
-  const [contact, setContact] = useState({ name: "", phone: "", email: "" });
   const [notes, setNotes] = useState("");
   const [wantsFood, setWantsFood] = useState(false);
   const [quantities, setQuantities] = useState<Quantities>({});
@@ -74,8 +76,28 @@ export function TableBookingForm({
   const [pending, startTransition] = useTransition();
 
   const isToday = date === now.date;
-  const slotOver = (s: { end: string }) =>
-    isToday && minutesOf(s.end) <= now.minutesOfDay;
+  // Which times still have seats, from the API. If it can't be reached, every
+  // time is offered and the API has the final say when the form is sent.
+  const [seats, setSeats] = useState<{ key: string; slots: TableSlot[] }>();
+  const seatsKey = `${date}|${party}`;
+  useEffect(() => {
+    let cancelled = false;
+    const [day, people] = seatsKey.split("|");
+    checkTableSlots(day, Number(people))
+      .then((found) => {
+        if (!cancelled && found) setSeats({ key: seatsKey, slots: found });
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [seatsKey]);
+  const known = seats?.key === seatsKey ? seats.slots : null;
+  const slotOver = (s: { start: string }) =>
+    isToday && minutesOf(s.start) <= now.minutesOfDay;
+  const slotFull = (s: { start: string }) =>
+    known?.find((k) => k.time === s.start)?.available === false;
+  const allOver = slots.every(slotOver);
   const noticeMinutes = settings.foodOrders.preOrderNoticeHours * 60;
   const canPreOrder =
     !slot || !isToday || minutesOf(slot) - now.minutesOfDay >= noticeMinutes;
@@ -85,8 +107,9 @@ export function TableBookingForm({
     sides,
   );
 
-  const onSubmit = (e: React.FormEvent) => {
+  const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const sent = readContact(e.currentTarget);
     if (!slot) {
       setError("Please choose a time.");
       return;
@@ -97,9 +120,9 @@ export function TableBookingForm({
         date,
         timeSlot: slot,
         partySize: party,
-        guestName: contact.name.trim(),
-        email: contact.email.trim(),
-        phone: contact.phone.trim(),
+        guestName: sent.name,
+        email: sent.email,
+        phone: sent.phone,
         notes: notes.trim(),
         preOrder: order.lines.map((l) => ({
           menuItemId: l.item.id,
@@ -148,7 +171,7 @@ export function TableBookingForm({
                   type="date"
                   className={field.input}
                   min={now.date}
-                  max={addDays(now.date, 365)}
+                  max={addDays(now.date, 180)}
                   required
                   value={date}
                   onChange={(e) => {
@@ -171,37 +194,41 @@ export function TableBookingForm({
               </div>
             </div>
           </div>
-          <p className={`${field.label} mt-6`}>Time</p>
-          <div className="mt-2 grid gap-3 sm:grid-cols-3">
-            {slots.map((s) => {
-              const over = slotOver(s);
-              return (
-                <label
-                  key={s.start}
-                  className={`rounded-2xl border-2 p-4 text-center transition-colors ${
-                    over
-                      ? "cursor-not-allowed border-dashed border-line text-muted opacity-60"
-                      : "cursor-pointer border-line hover:border-gold has-[:checked]:border-gold has-[:checked]:bg-sand"
-                  }`}
-                >
-                  <input
-                    type="radio"
-                    name="slot"
-                    className="sr-only"
-                    disabled={over}
-                    checked={slot === s.start}
-                    onChange={() => setSlot(s.start)}
-                  />
-                  <span className="block font-display text-xl text-brown">
-                    {slotName(s.start)}
-                  </span>
-                  <span className="text-sm text-muted">
-                    {formatTime(s.start)} to {formatTime(s.end)}
-                  </span>
-                </label>
-              );
-            })}
-          </div>
+          <Field label="Time" className="mt-6">
+            {(id) => (
+              <select
+                id={id}
+                className={`${field.input} sm:max-w-xs`}
+                required
+                value={slot ?? ""}
+                onChange={(e) => setSlot(e.target.value || null)}
+              >
+                <option value="">Choose a time</option>
+                {["Morning", "Afternoon", "Evening"].map((part) => {
+                  const times = slots.filter((s) => slotName(s.start) === part);
+                  return times.length === 0 ? null : (
+                    <optgroup key={part} label={part}>
+                      {times.map((s) => (
+                        <option
+                          key={s.start}
+                          value={s.start}
+                          disabled={slotOver(s) || slotFull(s)}
+                        >
+                          {formatTime(s.start)}
+                          {!slotOver(s) && slotFull(s) ? " (full)" : ""}
+                        </option>
+                      ))}
+                    </optgroup>
+                  );
+                })}
+              </select>
+            )}
+          </Field>
+          {isToday && allOver && (
+            <p className="mt-3 font-bold text-brown">
+              We&apos;re done for today. Please choose another day.
+            </p>
+          )}
         </fieldset>
 
         <fieldset>
@@ -209,12 +236,7 @@ export function TableBookingForm({
             2. Your details
           </legend>
           <div className="mt-4 space-y-5">
-            <ContactFields
-              name={contact.name}
-              phone={contact.phone}
-              email={contact.email}
-              onChange={(k, v) => setContact((c) => ({ ...c, [k]: v }))}
-            />
+            <ContactFields />
             <Field
               label="Anything we should know? (optional)"
               hint="A birthday, a high chair, a group."
@@ -328,6 +350,7 @@ export function TableBookingForm({
           >
             {pending ? "Sending…" : "Request my table"}
           </button>
+          <ConsentLine />
         </div>
       </aside>
     </form>

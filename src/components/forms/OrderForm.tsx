@@ -1,11 +1,14 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useTransition } from "react";
 import {
   Confirmation,
+  ConsentLine,
   ContactFields,
   Field,
   FormError,
+  readContact,
 } from "@/components/forms/FormBits";
 import {
   ItemPicker,
@@ -35,12 +38,13 @@ export function OrderForm({
   const [quantities, setQuantities] = useState<Quantities>({});
   const [sides, setSides] = useState<Sides>({});
   const [roomNumber, setRoomNumber] = useState("");
-  const [contact, setContact] = useState({ name: "", phone: "" });
+  const [payment, setPayment] = useState<"cash" | "card">("cash");
   const [notes, setNotes] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [received, setReceived] = useState<RequestReceived | null>(null);
   const [pending, startTransition] = useTransition();
 
+  const roomCount = settings.roomCount ?? 16;
   const order = summarise(menu, quantities, sides);
   const fee = fulfilment === "room-service" ? f.roomServiceFee : 0;
   const total = order.subtotal + fee;
@@ -53,20 +57,23 @@ export function OrderForm({
   const isOpen =
     f.isOrderingOpen && now >= minutesOf(from) && now < minutesOf(until);
 
-  const onSubmit = (e: React.FormEvent) => {
+  const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const sent = readContact(e.currentTarget);
     setError(null);
     startTransition(async () => {
       const result = await submitFoodOrder({
         fulfilment,
-        roomNumber: fulfilment === "room-service" ? roomNumber.trim() : null,
+        roomNumber: fulfilment === "room-service" ? roomNumber : null,
         items: order.lines.map((l) => ({
           menuItemId: l.item.id,
           quantity: l.quantity,
           ...(l.side ? { side: l.side } : {}),
         })),
-        guestName: contact.name.trim(),
-        phone: contact.phone.trim(),
+        guestName: sent.name,
+        phone: sent.phone,
+        email: sent.email,
+        paymentMethod: payment,
         notes: notes.trim(),
       });
       if (result.ok) {
@@ -85,7 +92,7 @@ export function OrderForm({
             : `It will be ready to collect in about ${f.prepMinutes} minutes.`}
         </p>
         <p>
-          Total {formatMoney(total)}. Pay by cash or card when you{" "}
+          Total {formatMoney(total)}. Pay by {payment} when you{" "}
           {fulfilment === "room-service" ? "receive it" : "collect it"}.
         </p>
       </Confirmation>
@@ -102,7 +109,7 @@ export function OrderForm({
           <legend className="font-display text-2xl text-brown">
             1. How would you like it?
           </legend>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <div className="mt-4 grid gap-3 sm:grid-cols-3">
             {(
               [
                 {
@@ -134,6 +141,20 @@ export function OrderForm({
                 <span className="text-sm text-muted">{o.text}</span>
               </label>
             ))}
+            <Link
+              href="/book/table"
+              className="rounded-2xl border-2 border-line p-4 transition-colors hover:border-gold hover:bg-sand"
+            >
+              <span className="block font-display text-xl text-brown">
+                Reserve a table
+              </span>
+              <span className="text-sm text-muted">
+                Eat with us. You can order your food ahead too.
+              </span>
+              <span aria-hidden="true" className="ml-1 text-gold-deep">
+                →
+              </span>
+            </Link>
           </div>
           {!isOpen && (
             <p className="mt-4 rounded-2xl bg-sand-deep px-4 py-3 font-bold text-brown">
@@ -167,26 +188,49 @@ export function OrderForm({
             {fulfilment === "room-service" && (
               <Field label="Room number">
                 {(id) => (
-                  <input
+                  <select
                     id={id}
                     className={`${field.input} max-w-40`}
-                    inputMode="numeric"
                     required
                     value={roomNumber}
                     onChange={(e) => setRoomNumber(e.target.value)}
-                  />
+                  >
+                    <option value="">Choose</option>
+                    {Array.from({ length: roomCount }, (_, i) => (
+                      <option key={i} value={String(i + 1)}>
+                        {i + 1}
+                      </option>
+                    ))}
+                  </select>
                 )}
               </Field>
             )}
-            <ContactFields
-              name={contact.name}
-              phone={contact.phone}
-              showEmail={false}
-              onChange={(k, v) => setContact((c) => ({ ...c, [k]: v }))}
-            />
+            <ContactFields emailRequired={false} />
+            <div role="radiogroup" aria-labelledby="pay-label">
+              <p id="pay-label" className={field.label}>
+                How will you pay?
+              </p>
+              <div className="mt-2 flex gap-3">
+                {(["cash", "card"] as const).map((m) => (
+                  <label
+                    key={m}
+                    className="flex min-h-12 cursor-pointer items-center rounded-full border-2 border-line px-6 font-bold text-brown hover:border-gold has-[:checked]:border-gold has-[:checked]:bg-sand"
+                  >
+                    <input
+                      type="radio"
+                      name="payment"
+                      className="sr-only"
+                      checked={payment === m}
+                      onChange={() => setPayment(m)}
+                    />
+                    {m === "cash" ? "Cash" : "Card"}
+                  </label>
+                ))}
+              </div>
+            </div>
             <Field
               label="Notes for the kitchen (optional)"
-              hint="No onions, extra sauce, anything else."
+              hint="Tell us about any allergies here. No onions, extra sauce, anything else."
             >
               {(id, hint) => (
                 <textarea
@@ -244,7 +288,7 @@ export function OrderForm({
             </div>
           </dl>
           <p className="mt-3 text-sm text-white/70">
-            Ready in about {f.prepMinutes} minutes. Pay by cash or card on{" "}
+            Ready in about {f.prepMinutes} minutes. Pay by {payment} on{" "}
             {fulfilment === "room-service" ? "delivery" : "collection"}.
           </p>
         </div>
@@ -257,6 +301,7 @@ export function OrderForm({
           >
             {pending ? "Sending…" : `Place order · ${formatMoney(total)}`}
           </button>
+          <ConsentLine />
         </div>
       </aside>
 
