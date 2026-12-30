@@ -30,6 +30,13 @@ const tagLabel: Record<string, string> = {
   "gluten-free": "Gluten-free",
   "contains-nuts": "Contains nuts",
   spicy: "Spicy",
+  // Labels for drinks
+  "contains-alcohol": "Contains alcohol",
+  "alcohol-free": "Alcohol-free",
+  "contains-caffeine": "Contains caffeine",
+  "caffeine-free": "Caffeine-free",
+  "sugar-free": "Sugar-free",
+  "dairy-free": "Dairy-free",
 };
 
 function MenuRow({ item }: { item: MenuItem }) {

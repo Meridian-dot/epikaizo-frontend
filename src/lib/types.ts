@@ -53,7 +53,18 @@ export type Room = {
 };
 
 export type DietaryTag =
-  "vegetarian" | "vegan" | "halal" | "gluten-free" | "contains-nuts" | "spicy";
+  | "vegetarian"
+  | "vegan"
+  | "halal"
+  | "gluten-free"
+  | "contains-nuts"
+  | "spicy"
+  | "contains-alcohol"
+  | "alcohol-free"
+  | "contains-caffeine"
+  | "caffeine-free"
+  | "sugar-free"
+  | "dairy-free";
 
 export type MenuItem = {
   id: number;

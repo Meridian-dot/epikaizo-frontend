@@ -175,6 +175,7 @@ export function Confirmation({
   return (
     <div
       role="status"
+      data-print-area
       className="relative animate-rise overflow-hidden rounded-[2rem] bg-brown px-6 py-12 text-center text-white sm:px-12"
     >
       <BasketMotif
@@ -193,9 +194,18 @@ export function Confirmation({
       <div className="relative mx-auto mt-6 max-w-lg space-y-2 text-white/85">
         {children}
       </div>
-      <Link href="/" className={`${btn.gold} relative mt-8`}>
-        Back to the home page
-      </Link>
+      <div className="relative mt-8 flex flex-wrap justify-center gap-3 print:hidden">
+        <button
+          type="button"
+          onClick={() => window.print()}
+          className="inline-flex min-h-12 items-center justify-center rounded-full border-2 border-white/40 px-6 py-3 font-bold text-white transition-colors hover:border-white"
+        >
+          Print this page
+        </button>
+        <Link href="/" className={btn.gold}>
+          Back to the home page
+        </Link>
+      </div>
     </div>
   );
 }
