@@ -1,6 +1,6 @@
-# Epikaizo Guesthouse – frontend
+# Epikaizo Guest House – frontend
 
-The public website for Epikaizo Guesthouse: rooms, room booking requests,
+The public website for Epikaizo Guest House: rooms, room booking requests,
 the restaurant menu, food ordering (room service or collection) and table
 reservations. Bookings and orders are **requests**: there are no online
 payments, and staff confirm each one.
