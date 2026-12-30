@@ -6,7 +6,9 @@
 
 import {
   ApiError,
+  getFreeRooms,
   getRoomAvailability,
+  getTableSlots,
   placeFoodOrder,
   requestRoomBooking,
   requestTableBooking,
@@ -16,10 +18,12 @@ import { isIsoDate, nightsBetween } from "@/lib/format";
 import type {
   EventEnquiryRequest,
   FoodOrderRequest,
+  FreeRooms,
   RequestReceived,
   RoomAvailability,
   RoomBookingRequest,
   TableBookingRequest,
+  TableSlot,
 } from "@/lib/types";
 
 export type ActionResult =
@@ -101,8 +105,11 @@ export async function submitFoodOrder(
   return run(
     () => {
       if (data.items.length === 0) return "Please add something to your order.";
-      if (data.fulfilment === "room-service" && !data.roomNumber?.trim())
-        return "Please tell us your room number.";
+      if (
+        data.fulfilment === "room-service" &&
+        !/^([1-9]|1[0-6])$/.test(data.roomNumber ?? "")
+      )
+        return "Please give your room number, 1 to 16.";
       return contactProblem(data.guestName, data.phone);
     },
     () => placeFoodOrder(data),
@@ -139,4 +146,25 @@ export async function checkRoomAvailability(
   const nights = nightsBetween(checkIn, checkOut);
   if (nights < 1 || nights > MAX_CHECK_NIGHTS) return null;
   return getRoomAvailability(roomTypeId, checkIn, checkOut);
+}
+
+/** Free rooms of every type for these dates. null = couldn't check. */
+export async function checkFreeRooms(
+  checkIn: string,
+  checkOut: string,
+): Promise<FreeRooms | null> {
+  if (!isIsoDate(checkIn) || !isIsoDate(checkOut)) return null;
+  const nights = nightsBetween(checkIn, checkOut);
+  if (nights < 1 || nights > MAX_CHECK_NIGHTS) return null;
+  return getFreeRooms(checkIn, checkOut);
+}
+
+/** Table times with seats left. null = couldn't check. */
+export async function checkTableSlots(
+  date: string,
+  partySize: number,
+): Promise<TableSlot[] | null> {
+  if (!isIsoDate(date) || !Number.isInteger(partySize) || partySize < 1)
+    return null;
+  return getTableSlots(date, partySize);
 }

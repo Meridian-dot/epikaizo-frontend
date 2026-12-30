@@ -119,3 +119,8 @@ export function slugify(name: string): string {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/(^-|-$)/g, "");
 }
+
+/** Standard Room + "Twin, two 3/4 beds" → "Standard Room: twin, two 3/4 beds" */
+export function setupTitle(roomName: string, setupName: string): string {
+  return `${roomName}: ${setupName.charAt(0).toLowerCase()}${setupName.slice(1)}`;
+}
