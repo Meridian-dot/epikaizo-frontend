@@ -1,22 +1,21 @@
-import { Intro, Kicker, NorthNote } from "@/components/openers/Editorial";
+import { Intro } from "@/components/openers/Editorial";
 
 // Our story: a big outlined "2011" sits behind the heading, and a short
 // timeline reads like the first page of a history book.
 
+// The client is sending a fuller timeline (27 Dec 2026 notes): add it here.
 const moments = [
-  { when: "Long ago", what: "A cross-shaped military bunker is built here" },
-  { when: "2011", what: "Epikaizo Guesthouse opens its doors" },
-  { when: "Today", what: "Rooms, a restaurant and a hall beside the baobab" },
+  { when: "Before", what: "A cross-shaped military bunker stands on the site" },
+  { when: "2011", what: "Epikaizo Guest House opens its doors" },
+  { when: "Today", what: "Sixteen rooms, a restaurant, a hall and a museum" },
 ];
 
 export function AboutOpener({
   title,
   intro,
-  note,
 }: {
   title: string;
   intro: string;
-  note: { title: string; body: string };
 }) {
   return (
     <section className="relative overflow-hidden bg-sand">
@@ -27,10 +26,7 @@ export function AboutOpener({
         2011
       </p>
       <div className="relative mx-auto max-w-6xl px-5 pt-14 pb-14 sm:pt-20">
-        <Kicker index="Chapter 1">Our story</Kicker>
-        <h1 className="mt-5 max-w-3xl animate-rise text-5xl sm:text-7xl">
-          {title}
-        </h1>
+        <h1 className="max-w-3xl animate-rise text-5xl sm:text-7xl">{title}</h1>
         <Intro
           body={intro}
           className="mt-6 max-w-2xl animate-rise text-muted [animation-delay:120ms]"
@@ -52,7 +48,6 @@ export function AboutOpener({
             </li>
           ))}
         </ol>
-        <NorthNote note={note} className="mt-10 max-w-xl" />
       </div>
     </section>
   );

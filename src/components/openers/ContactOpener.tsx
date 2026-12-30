@@ -1,4 +1,4 @@
-import { Baobab } from "@/components/Landscape";
+import Image from "next/image";
 import { Intro } from "@/components/openers/Editorial";
 import { newTab } from "@/components/ui";
 
@@ -62,7 +62,13 @@ export function ContactOpener({
               className="w-24 border-4 border-dotted border-gold bg-sand p-1.5"
             >
               <div className="bg-gold-light p-1">
-                <Baobab className="w-full" />
+                <Image
+                  src="/logo.png"
+                  alt=""
+                  width={855}
+                  height={292}
+                  className="my-5 h-auto w-full"
+                />
               </div>
             </div>
           </div>
@@ -70,11 +76,7 @@ export function ContactOpener({
             <p className="text-xs font-bold tracking-[0.2em] text-muted uppercase">
               Find us at
             </p>
-            {[
-              "Epikaizo Guesthouse",
-              address,
-              "Beside the Ombalantu Baobab Tree",
-            ].map((line) => (
+            {["Epikaizo Guest House", address].map((line) => (
               <p
                 key={line}
                 className="border-b border-line py-2.5 font-display text-xl text-brown"

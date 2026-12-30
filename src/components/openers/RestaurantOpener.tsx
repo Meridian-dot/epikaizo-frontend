@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Intro, NorthNote } from "@/components/openers/Editorial";
+import Image from "next/image";
+import { Intro } from "@/components/openers/Editorial";
 import { btn } from "@/components/ui";
 
 // Restaurant: the page opens like the cover of a printed menu card, framed
@@ -9,16 +10,29 @@ export function RestaurantOpener({
   title,
   intro,
   hours,
-  note,
 }: {
   title: string;
   intro: string;
   hours: string;
-  note: { title: string; body: string };
 }) {
   return (
-    <section className="bg-sand px-5 pt-10 pb-14 sm:pt-14">
-      <div className="mx-auto max-w-3xl animate-rise rounded-[2rem] border-4 border-double border-gold bg-white px-6 py-12 text-center shadow-[0_20px_60px_-30px_rgba(62,22,12,0.45)] sm:px-14">
+    <section className="relative overflow-hidden bg-sand px-5 pt-10 pb-14 sm:pt-14">
+      {/* The menu card lies on the table between two pizzas. */}
+      <Image
+        src="/images/pizza.webp"
+        alt=""
+        width={498}
+        height={498}
+        className="pointer-events-none absolute top-1/2 -left-44 hidden w-[28rem] -translate-y-1/2 -rotate-12 lg:block"
+      />
+      <Image
+        src="/images/pizza.webp"
+        alt=""
+        width={498}
+        height={498}
+        className="pointer-events-none absolute top-1/2 -right-44 hidden w-[28rem] -translate-y-1/2 rotate-[70deg] lg:block"
+      />
+      <div className="relative mx-auto max-w-3xl animate-rise rounded-[2rem] border-4 border-double border-gold bg-white px-6 py-12 text-center shadow-[0_20px_60px_-30px_rgba(62,22,12,0.45)] sm:px-14">
         <p className="flex items-center justify-center gap-4 text-xs font-bold tracking-[0.3em] text-gold-deep uppercase">
           <span aria-hidden="true" className="h-px w-12 bg-gold" />
           Epikaizo Restaurant
@@ -41,7 +55,6 @@ export function RestaurantOpener({
           </Link>
         </div>
       </div>
-      <NorthNote note={note} className="mx-auto mt-10 max-w-2xl" />
     </section>
   );
 }
