@@ -64,7 +64,7 @@ export default async function RoomPage(props: PageProps<"/rooms/[slug]">) {
       </section>
 
       <div className="mx-auto max-w-6xl px-5 py-10">
-        {photos.length < 2 ? (
+        {photos.length === 0 ? null : photos.length < 2 ? ( // no photos yet: leave the space out
           <RoomPicture
             room={room}
             className="aspect-[4/3] rounded-3xl sm:aspect-[21/9]"
@@ -88,7 +88,9 @@ export default async function RoomPage(props: PageProps<"/rooms/[slug]">) {
           </div>
         )}
 
-        <div className="mt-12 grid gap-12 lg:grid-cols-[1.2fr_1fr]">
+        <div
+          className={`grid gap-12 lg:grid-cols-[1.2fr_1fr] ${photos.length > 0 ? "mt-12" : ""}`}
+        >
           <div>
             <p className={eyebrow}>About this room</p>
             <div className="mt-4 space-y-4 text-lg text-muted">
