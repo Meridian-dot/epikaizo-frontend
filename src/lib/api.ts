@@ -243,7 +243,19 @@ export async function getRoomAvailability(
 
 // ---- Requests (not cached; staff confirm them later) ----
 
-function post<T>(path: string, data: unknown) {
+// The API sleeps when idle and can take longer to wake than a send may last. Sends are never
+// repeated (that could book twice), so wake it first with a harmless read, which may be repeated.
+async function wakeApi() {
+  try {
+    await request("/health");
+  } catch (error) {
+    if (error instanceof ApiError && error.status < 500) return;
+    throw error;
+  }
+}
+
+async function post<T>(path: string, data: unknown) {
+  await wakeApi();
   return request<T>(path, { method: "POST", body: JSON.stringify(data) });
 }
 
