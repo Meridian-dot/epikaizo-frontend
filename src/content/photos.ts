@@ -8,7 +8,7 @@ export const sitePhotos = {
   guesthouse: {
     id: -1,
     url: "/images/guesthouse.jpg",
-    alt: "The Epikaizo team outside the guesthouse and restaurant",
+    alt: "The Epikaizo team outside the guest house and restaurant",
     sortOrder: 0,
   },
   bunker: {

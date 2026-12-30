@@ -3,9 +3,9 @@
 // src/lib/api.ts. Copy is from Pen-Sar's "Website copy" (24 Nov 2026).
 
 export const site = {
-  name: "Epikaizo Guesthouse",
+  name: "Epikaizo Guest House",
   description:
-    "A welcoming guesthouse and restaurant beside the Ombalantu Baobab Tree in Outapi, northern Namibia. Built on a historic bunker, open since 2011.",
+    "A welcoming guest house and restaurant in Outapi, northern Namibia, with rooms in and around a historic cross-shaped bunker. Open since 2011.",
   place: "Outapi · Omusati Region · Namibia",
 } as const;
 
@@ -23,16 +23,15 @@ export const footerNav = [
   { href: "/book/table", label: "Book a table" },
   { href: "/order", label: "Order food" },
   { href: "/events", label: "Meetings & Events" },
-  { href: "/privacy", label: "Privacy" },
-  { href: "/terms", label: "Terms" },
+  { href: "/privacy", label: "Privacy policy" },
+  { href: "/terms", label: "Booking terms" },
 ] as const;
 
-// Oshiwambo greetings by time of day in Outapi. Used sparingly, always with
-// the English beside it.
+// Greetings by time of day in Outapi.
 export const greetings = [
-  { from: 0, until: 12, local: "Wa lalapo", english: "Good morning" },
-  { from: 12, until: 18, local: "Wa uhala po", english: "Good afternoon" },
-  { from: 18, until: 24, local: "Wa tokelwa po", english: "Good evening" },
+  { from: 0, until: 12, english: "Good morning" },
+  { from: 12, until: 18, english: "Good afternoon" },
+  { from: 18, until: 24, english: "Good evening" },
 ] as const;
 
 export type StoryChapter = {
@@ -43,38 +42,46 @@ export type StoryChapter = {
   link: { href: string; label: string };
 };
 
-// The four stories of Epikaizo, shown on the home page as the four arms of
-// the cross-shaped bunker the guesthouse is built on.
+// The four arms of the cross-shaped bunker, in the client's own words (27 Dec
+// 2026): top = dining room, right = sitting room, bottom = the small rooms,
+// left = the museum. Used on the home, rooms and Our story pages.
 export const storyChapters: StoryChapter[] = [
   {
-    id: "baobab",
-    label: "The Tree of Life",
-    title: "A landmark at our doorstep",
-    body: "Stay beside the Ombalantu Baobab Tree, a remarkable landmark deeply connected to the heritage of the Ombalantu people. Over centuries it has been a place of refuge, worship and communication, and today it is one of the region's best-loved heritage sites.",
-    link: { href: "/about#outapi", label: "About Outapi" },
+    id: "dining",
+    label: "Dining room",
+    title: "Dinner under the arch",
+    body: "The top arm is a dining room beneath the bunker's curved steel roof. It is only used when you ask for it beforehand.",
+    link: { href: "/events#enquire", label: "Ask for the dining room" },
   },
   {
-    id: "bunker",
-    label: "The Bunker",
-    title: "History beneath your feet",
-    body: "The guesthouse is built on the foundations of a cross-shaped military bunker. Today it holds some of our compact rooms, a cool sitting room and a small display of memorabilia, political clothing and other artefacts.",
-    link: { href: "/about#bunker", label: "Explore the bunker" },
+    id: "lounge",
+    label: "Sitting room",
+    title: "A place to sit together",
+    body: "The right arm is a shared sitting room. It is there for guests who stay in the bunker.",
+    link: { href: "/rooms/compact-bunker", label: "See the bunker rooms" },
   },
   {
-    id: "table",
-    label: "The Table",
-    title: "A taste of Namibia",
-    body: "Traditional Namibian favourites like eedhingu, ekaka and Marathon chicken, familiar Western dishes, and our much-loved signature pizza. Locals know exactly what to order. Travellers find out why.",
-    link: { href: "/restaurant", label: "See the menu" },
+    id: "rooms",
+    label: "Four small rooms",
+    title: "Sleep in the bunker",
+    body: "The bottom arm holds four small rooms, each with one 3/4 bed. One person can book a room, or two who don't mind sharing the bed.",
+    link: { href: "/book/room?room=compact-bunker", label: "Request one" },
   },
   {
-    id: "gathering",
-    label: "The Gathering",
-    title: "Spaces for gathering",
-    body: "From small meetings to workshops and training sessions, our hall welcomes groups of about 60 people, and the kitchen can feed everyone.",
-    link: { href: "/events", label: "Meetings & Events" },
+    id: "museum",
+    label: "Small museum",
+    title: "Pictures and items from the war",
+    body: "The left arm is a miniature museum, with pictures and items from the war.",
+    link: { href: "/about#bunker", label: "Read the bunker's story" },
   },
 ];
+
+// The bunker's story. Only what the client has told us: do not add history
+// from elsewhere. The client is sending a fuller story and timeline.
+export const bunkerStory = [
+  "Epikaizo Guest House was built on the foundations of an old military bunker in the shape of a cross. Rather than let it disappear into the past, the bunker was kept and made part of the guest house.",
+  "Each arm of the cross has its own use today. One holds four small bedrooms, one a miniature museum with pictures and items from the war, one a sitting room, and one a dining room that opens on request.",
+] as const;
 
 export const homeHighlights = [
   {
@@ -95,29 +102,4 @@ export const signatureDishes = [
   "Ondjove marula oil",
   "Grilled T-bone",
   "Hake & chips",
-] as const;
-
-// Parts of the bunker for the interactive plan on the About page.
-// Illustrative only: not an architectural drawing.
-export const bunkerParts = [
-  {
-    id: "north",
-    label: "Compact rooms",
-    body: "Some of our Type III rooms sit inside the bunker's thick walls, cool in the heat of the day.",
-  },
-  {
-    id: "east",
-    label: "Sitting room",
-    body: "A shared sitting room with air conditioning and a television, for bunker guests to relax in.",
-  },
-  {
-    id: "south",
-    label: "Historical display",
-    body: "A small collection of memorabilia, political clothing and other artefacts from the site's past.",
-  },
-  {
-    id: "west",
-    label: "More rooms",
-    body: "More compact rooms, with a shared bathroom and shower close by.",
-  },
 ] as const;
